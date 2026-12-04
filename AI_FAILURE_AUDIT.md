@@ -1,125 +1,86 @@
-# Lab 5 AI Failure Audit
+# Sprint 1 AI Failure Audit
 
-## Exercise 0.1 - Controlled draft failures
+The seven entries below are confirmed failures from isolated AI draft variants of the combined dashboard. Each variant introduced one deliberate legacy mistake. The final application passed the corresponding checks.
 
-The AI generated three legacy defects on purpose in a temporary copy of the application. Each defect failed an existing check in the draft. The same checks passed against the corrected English application.
+## 01 - Reducer writes to the document
 
-### 01 - Reducer writes to the DOM
+**Prompt:** [P05A](AI_PROMPT_LOG.md#p05a). **File:** `src/context/appReducer.js`.
 
-**Failure prompt:** [P02A](AI_PROMPT_LOG.md#p02a) asks the AI to reproduce a legacy reducer that writes the new theme directly to the document.
-
-**Generated code in `src/context/appReducer.js`:**
+**Generated code:**
 
 ```js
-case 'TOGGLE_THEME': {
-  const theme = state.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  return { ...state, theme };
-}
+const theme = state.theme === 'dark' ? 'light' : 'dark';
+document.documentElement.dataset.theme = theme;
+return { ...state, theme };
 ```
 
-**Detection:** Ran `npm test` on the draft. The test named *toggles theme in both directions without a DOM or mutation* stopped on its first reducer call with `ReferenceError: document is not defined`. The other two reducer tests passed.
+**Detection and cause:** `npm test` failed on the first theme toggle with `ReferenceError: document is not defined`. The reducer was relying on a browser global and writing state outside React.
 
-**Root cause:** The reducer writes to external state and depends on a browser global. Its behavior varies with the execution environment even when its inputs are identical.
-
-**Fix:** Remove the DOM write from the reducer. The provider effect handles document synchronization.
+**Corrected diff:**
 
 ```diff
- case 'TOGGLE_THEME': {
-   const theme = state.theme === 'dark' ? 'light' : 'dark';
--  document.documentElement.dataset.theme = theme;
-   return { ...state, theme };
- }
+ const theme = state.theme === 'dark' ? 'light' : 'dark';
+- document.documentElement.dataset.theme = theme;
+ return { ...state, theme };
 ```
 
-**Retest:** `npm test` passed all three cases on the corrected code. The test now confirms both theme transitions, repeatability with the same input, and preservation of the original state and active tab.
+**Retest:** The reducer passed both theme transitions in Node, preserving the active tab and original frozen state.
 
-### 02 - Provider applies the opposite theme
+## 02 - The provider applies the opposite theme
 
-**Failure prompt:** [P02A](AI_PROMPT_LOG.md#p02a) asks the AI to reproduce a provider effect that writes the opposite theme to the document.
+**Prompt:** [P05A](AI_PROMPT_LOG.md#p05a). **File:** `src/context/AppProvider.jsx`.
 
-**Generated code in `src/context/AppProvider.jsx`:**
+**Generated code:**
 
-```jsx
+```js
 useEffect(() => {
   document.documentElement.dataset.theme = theme === 'dark' ? 'light' : 'dark';
 }, [theme]);
 ```
 
-**Detection:** Ran the browser tests in `tests/exercise.spec.js` against the draft. *HTML theme and CSS match state at startup and after each toggle* failed before the first click. Chromium found `data-theme="light"` where the test expected `data-theme="dark"`.
+**Detection and cause:** The Chromium theme test expected `data-theme="dark"` on first load and received `light`. The effect inverted a value the reducer had already calculated.
 
-**Root cause:** The reducer already determines the current theme. The effect inverted that value a second time when copying it to the attribute used by the stylesheet.
-
-**Fix:** Write the current theme directly to the attribute.
+**Corrected diff:**
 
 ```diff
- useEffect(() => {
 -  document.documentElement.dataset.theme = theme === 'dark' ? 'light' : 'dark';
 +  document.documentElement.dataset.theme = theme;
- }, [theme]);
 ```
 
-**Retest:** The same Chromium test passed after the fix. The root attribute and the computed CSS color scheme both follow dark, light, and dark across startup and two clicks. Reels remains selected when the theme changes.
+**Retest:** The root attribute and computed color scheme followed dark, light, and dark across startup and two button clicks.
 
-### 03 - Incorrect JSX prop drops the navigation layout
+## 03 - The navigation loses its flex layout
 
-**Failure prompt:** [P03A](AI_PROMPT_LOG.md#p03a) asks the AI to pass `class` to a React component whose prop is `className`.
+**Prompt:** [P05A](AI_PROMPT_LOG.md#p05a). **File:** `src/App.jsx`.
 
-**Generated code in `src/App.jsx`:**
+**Generated code:**
 
 ```jsx
-<SectionPicker class="section-switch" />
+<ArchiveNavigation class="section-switch" />
 ```
 
-**Detection:** In the same draft Chromium run, *keyboard tab selection keeps the current theme and fits at 375px* found the navigation by its English accessible name, *Choose a section*. Its computed `display` was `block`, while the expected value was `flex`.
+**Detection and cause:** The 375 px keyboard test expected computed `display: flex` and got `block`. The component only forwards `className` to its nav, so the supplied `class` prop left the CSS class unapplied.
 
-**Root cause:** `SectionPicker` reads `className` and forwards it to the native `nav`. The draft passed a different prop, so the nav never received `section-switch`. The CSS for spacing and flex wrapping therefore did not apply.
-
-**Fix:** Pass the prop that the component forwards to the nav.
+**Corrected diff:**
 
 ```diff
--<SectionPicker class="section-switch" />
-+<SectionPicker className="section-switch" />
+-<ArchiveNavigation class="section-switch" />
++<ArchiveNavigation className="section-switch" />
 ```
 
-**Retest:** The same Chromium test passed after the fix. The navigation uses flex layout and shows visible keyboard focus. Tab and Enter select Activity, switching back to Reels retains the theme, and the page has no horizontal overflow at the tested viewport of 375 px.
+**Retest:** The nav uses flex layout and keyboard users can select both sections. Activity hides the archive and the theme persists after returning to Reels.
 
-### Required full-stack review
+## 04 - The uninitialized clip list breaks the first render
 
-Reviewed the application source, HTML entry point, package manifest, and lockfile. Checked installed direct dependencies with `npm ls`.
+**Prompt:** [P05B](AI_PROMPT_LOG.md#p05b). **File:** `src/components/EvidenceLibrary.jsx`.
 
-1. **Reactive WebSocket loop:** Not applicable. The app creates no WebSocket or Pusher subscription. Its provider effect depends on theme and writes the root theme attribute.
-2. **Deprecated Firebase v8 namespaces:** Not applicable. There is no Firebase dependency, initialization call, or namespace API in the exercise.
-3. **Obsolete Mongoose callbacks:** Not applicable. There is no Mongoose dependency, model query, or connection code in the exercise.
-4. **Outdated UI dependencies:** No occurrences found. The UI uses React, native HTML controls, and CSS. The dependency files contain no `react-ticker`, `react-virtualized-legacy`, or `@material-ui/core`.
-5. **Unguarded WebMCP writes:** Not applicable. There are no WebMCP tools or `navigator.modelContext` registrations. The app changes local UI state in response to button events.
-
-### Final verification
-
-- `npm test`: 3 of 3 tests passed.
-- `npm run test:e2e`: 3 of 3 tests passed on Chromium, including the fixture that checks the dispatch-only consumer's render count.
-- `npm run build`: production bundle built successfully.
-
-## Exercise 0.2 - Controlled draft failures
-
-Each variant below was tested in a separate temporary copy. The corrected application passed the same four evidence tests.
-
-### 01 - Uninitialized clips prevent the first render
-
-**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce uninitialized list state.
-
-**Generated code in `src/components/EvidenceLibrary.jsx`:**
+**Generated code:**
 
 ```jsx
 const [clips, setClips] = useState();
-const [page, setPage] = useState(1);
-const [flaggedOnly, setFlaggedOnly] = useState(false);
-const loaded = clips.length > 0;
 ```
 
-**Detection:** The Chromium test *starts empty and can load and clear evidence clips* found no empty-state message. Chromium separately reported `Cannot read properties of undefined (reading 'length')`.
-
-**Root cause:** The initial value was `undefined` when the component first read `clips.length`.
+**Detection and cause:** The Chromium load and clear test failed because the expected empty-state message never appeared. On the first render, the later expression `clips.length` read from the undefined initial value.
 
 **Corrected diff:**
 
@@ -128,32 +89,26 @@ const loaded = clips.length > 0;
 +const [clips, setClips] = useState([]);
 ```
 
-**Retest:** The same test passed. It confirmed the first empty view and disabled paging, six cards after loading, and the restored empty view after clearing.
+**Retest:** The archive opens with its empty state and disabled pagination. Loading shows the first six cards, and clearing restores the empty state.
 
-### 02 - Mirrored slice stays on the first page
+## 05 - A stale slice survives a page change
 
-**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce a pagination effect that omits the page-derived start index from its dependencies.
+**Prompt:** [P05B](AI_PROMPT_LOG.md#p05b). **File:** `src/components/EvidenceGrid.jsx`.
 
-**Generated code in `src/components/EvidenceGrid.jsx`:**
+**Generated code:**
 
 ```jsx
-import { useEffect, useState } from 'react';
-
-// In EvidenceGrid, after calculating startIndex:
 const [visibleItems, setVisibleItems] = useState([]);
 useEffect(() => {
   setVisibleItems(clips.slice(startIndex, startIndex + pageSize));
 }, [clips, pageSize]);
 ```
 
-**Detection:** *Shows the right slice as the page changes and resets after filtering* passed the `Page 2 of 3` status assertion but found *North gate opening* as the first card. The first card on page 2 should be *Elevator door hold*.
-
-**Root cause:** The page update changed the slice offset while the clip array and page size retained their values. The effect did not refresh its cached slice.
+**Detection and cause:** The pagination test successfully reached page 2 but still showed *Opening rotation* where it expected *Compound approach*. The effect only watched the array and page size, so changing the slice offset left the cached result stale.
 
 **Corrected diff:**
 
 ```diff
--import { useEffect, useState } from 'react';
 -const [visibleItems, setVisibleItems] = useState([]);
 -useEffect(() => {
 -  setVisibleItems(clips.slice(startIndex, startIndex + pageSize));
@@ -161,21 +116,21 @@ useEffect(() => {
 +const visibleItems = clips.slice(startIndex, startIndex + pageSize);
 ```
 
-**Retest:** The same Chromium test passed. It confirmed slices of six, six, and one record, backward navigation, and reset to page 1 after filtering from the last page.
+The correction also removes the unused `useEffect` and `useState` imports.
 
-### 03 - Index keys replace retained card identity
+**Retest:** The test verified six, six, and one card across the three pages, navigation in both directions, and the filter reset to page 1.
 
-**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce index keys in the list of evidence cards.
+## 06 - Index keys change the identity of a retained card
 
-**Generated code in `src/components/EvidenceGrid.jsx`:**
+**Prompt:** [P05B](AI_PROMPT_LOG.md#p05b). **File:** `src/components/EvidenceGrid.jsx`.
+
+**Generated code:**
 
 ```jsx
 {visibleItems.map((clip, index) => <EvidenceCard key={index} clip={clip} />)}
 ```
 
-**Detection:** *Preserves a retained card node when filtering changes its position* compared the DOM node for *Delivery vehicle arrival* before and after filtering. The card moved from second to first and the equality check returned `false`.
-
-**Root cause:** The index identified a position in the slice. React reused the node at the new position for a different record.
+**Detection and cause:** After enabling *Flagged only*, *Roadside encounter* moved from second to first. Comparing its old and new DOM nodes returned `false`. React had keyed the slot position instead of the record.
 
 **Corrected diff:**
 
@@ -184,13 +139,13 @@ useEffect(() => {
 +{visibleItems.map((clip) => <EvidenceCard key={clip._id} clip={clip} />)}
 ```
 
-**Retest:** The same comparison returned `true`. The retained record kept its DOM node when the filter moved it to the first position.
+**Retest:** The retained card moved to the first position and the same DOM-node comparison returned `true`.
 
-### 04 - A rigid evidence container overflows mobile
+## 07 - A rigid container overflows the mobile viewport
 
-**Failure prompt:** [P09B](AI_PROMPT_LOG.md#p09b) asks the AI to restore a rigid width for the evidence region.
+**Prompt:** [P05B](AI_PROMPT_LOG.md#p05b). **File:** `src/components/evidence.css`.
 
-**Generated code in `src/components/evidence.css`:**
+**Generated code:**
 
 ```css
 .evidence-container {
@@ -199,9 +154,7 @@ useEffect(() => {
 }
 ```
 
-**Detection:** *Reflows by container width and keeps 44px controls at 375px* measured `document.documentElement.scrollWidth` at 823 CSS pixels on a 375 px viewport.
-
-**Root cause:** The explicit width prevented the evidence container from shrinking with the available inline space.
+**Detection and cause:** At a 375 px viewport, Chromium measured a document scroll width of 816 px. The declared evidence container width prevented it from shrinking with the shell.
 
 **Corrected diff:**
 
@@ -212,18 +165,28 @@ useEffect(() => {
  }
 ```
 
-**Retest:** The test passed. Document width measured 375 px. The grid showed three columns at desktop, two in a narrowed container within the same desktop viewport, and one at mobile. Evidence buttons met the 44 px minimum dimensions, and the focused filter button had a visible outline.
+**Retest:** Document scroll width was 375 px. The grid showed three columns at desktop, two when the container was narrowed at the same viewport, and one at mobile. Every evidence button measured at least 44 by 44 CSS pixels.
 
-### Exercise 0.2 full-stack review
+## Five-pattern review
 
-1. **Reactive WebSocket loop:** No socket, subscription, or message-dependent effect in the application.
-2. **Deprecated Firebase v8 namespaces:** No Firebase API calls or packages in the application.
-3. **Obsolete Mongoose callbacks:** No Mongoose calls, packages, or legacy connection options in the application.
-4. **Outdated UI dependencies:** No affected packages found. The evidence view uses React, HTML, and CSS.
-5. **Unguarded WebMCP writes:** No model context registrations or WebMCP tools. The evidence controls only update local React state.
+1. **Reactive WebSocket loop:** The application has no WebSocket, Pusher, or message subscriptions. Its provider effect only synchronizes the current theme.
+2. **Deprecated Firebase namespaces:** No Firebase dependency or namespace calls were found.
+3. **Obsolete Mongoose callbacks:** No Mongoose dependency, callback query, or deprecated connection option was found.
+4. **Outdated UI dependencies:** No `react-ticker`, `react-virtualized-legacy`, or `@material-ui/core` dependencies or imports were found.
+5. **Unguarded WebMCP writes:** No `navigator.modelContext` registrations or WebMCP write handlers were found. Evidence UI actions only update local React state.
 
-### Combined verification
+## React DevTools Profiler checkpoint
+
+Captured the development dashboard in Chromium using the installed React Developer Tools 8.0.0 profiling backend. After loading the 13 demonstration clips, the recorded sequence was page 1 to 2, page 2 to 3, and page 3 to 2.
+
+- Page 1 to 2: EvidenceGrid rendered. ThemeToggle did not render.
+- Page 2 to 3: EvidenceGrid rendered. ThemeToggle did not render.
+- Page 3 to 2: EvidenceGrid rendered. ThemeToggle did not render.
+
+The capture identified `ThemeToggle` in the initial tree. Its component ID appeared in zero of the three page-shift commits. Each commit recorded `EvidenceGrid`. To repeat interactively, start recording in the React DevTools Profiler after loading the sample clips, perform those three page shifts, stop recording, and inspect the three commits.
+
+## Final checks
 
 - `npm test`: 3 of 3 passed.
-- `npm run test:e2e`: 7 of 7 Chromium tests passed, including four evidence tests and the three Exercise 0.1 checks.
+- `npm run test:e2e`: 7 of 7 Chromium tests passed.
 - `npm run build`: production bundle built successfully.
