@@ -294,3 +294,133 @@ const updated = previous && await Reel.findByIdAndUpdate(
 - Chromium tests: 11 of 11 passed.
 - Production build and smoke: Express served the built app and returned HTTP 206 for a media range request. An endorsement from the built app updated the count.
 - FFprobe reported a 60/1 average frame rate for all three clips. A one-second headless Chromium sample presented 59 frames. The latter is a sample from the test machine.
+
+## Exercise 2 - Realtime room messaging
+
+### E2-01 - Message count restarts the socket
+
+**Failure prompt:** [E2P04](AI_PROMPT_LOG.md#e2p04). **Files:** `src/components/Messaging.jsx`, `src/hooks/useRealtimeRoom.js`.
+
+**Generated code:**
+
+```jsx
+useRealtimeRoom(roomId, {
+  messageCount: messages.length,
+  connect: () => services.connect(user),
+  onMessage: (message) => setMessages((current) => mergeMessages(current, [message])),
+  onSubscribed: () => setRevision((value) => value + 1),
+});
+```
+
+```js
+export function useRealtimeRoom(roomId, { connect, onMessage, onSubscribed, messageCount }) {
+  // Subscription setup and cleanup
+  useEffect(() => {
+    // Existing effect body
+  }, [roomId, messageCount]);
+}
+```
+
+**Detection and cause:** Ran the Chromium connection lifecycle test on an isolated draft. After two incoming messages in the same room, the fixture observed 3 connections and 2 disconnects. It expected 1 connection and 0 disconnects. Each message changed the dependency and triggered teardown followed by a new subscription.
+
+**Corrected diff:**
+
+```diff
+-    messageCount: messages.length,
+     connect: () => services.connect(user),
+```
+
+```diff
+-export function useRealtimeRoom(roomId, { connect, onMessage, onSubscribed, messageCount }) {
++export function useRealtimeRoom(roomId, { connect, onMessage, onSubscribed }) {
+-  }, [roomId, messageCount]);
++  }, [roomId]);
+```
+
+**Verified production contract:** `roomId` is the connection effect's only dependency. Effect Events deliver to the current handlers. Cleanup runs `channel.unbind_all()`, unbinds the connection state handler, unsubscribes from the private room, and disconnects Pusher.
+
+**Retest:** The same browser test counted 1 connection and 0 disconnects after two messages. Changing rooms left one live connection and called all cleanup methods for the previous room. Signing out left zero active connections.
+
+### E2-02 - Firebase v8 namespace API fails with the modular SDK
+
+**Failure prompt:** [E2P04](AI_PROMPT_LOG.md#e2p04). **File:** `src/services/chat.js`.
+
+**Generated code in the isolated check:**
+
+```js
+import * as firebase from 'firebase/app';
+import 'firebase/auth';
+
+firebase.initializeApp({ apiKey: 'test-key', projectId: 'demo-archive-chat' });
+firebase.auth();
+```
+
+**Detection and cause:** Executed the draft against the installed Firebase SDK. It stopped with `TypeError: firebase.auth is not a function`. The modular auth entry point exports functions and does not attach the Firebase v8 namespace method.
+
+**Corrected diff:**
+
+```diff
+-import * as firebase from 'firebase/app';
+-import 'firebase/auth';
++import { getApps, initializeApp } from 'firebase/app';
++import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+```
+
+**Verified production contract:** The production service calls `initializeApp(firebaseConfig, 'archive-chat')`, `getAuth(firebase)`, and `signInWithPopup(auth, new GoogleAuthProvider())`. Configuration comes from Vite's public environment. Each API request uses an ID token from the Firebase user.
+
+**Retest:** The build passed. A real token issued by Firebase Auth Emulator through the modular client was accepted by the production Admin verifier. Express returned 201 for the message, 200 for private channel authorization, and 401 for a malformed token. The stored sender UID matched the Firebase account. The hosted Google popup requires external credentials and was outside the emulator test.
+
+### E2-03 - Broadcast drops the persisted message ID
+
+**Failure prompt:** [E2P04](AI_PROMPT_LOG.md#e2p04). **File:** `server/changeStream.js`.
+
+**Generated code:**
+
+```js
+const { _id, ...message } = messageView(change.fullDocument);
+await publish(roomChannel(message.roomId), chatEvent, message);
+```
+
+**Detection and cause:** The replica-set integration test compared the broadcast with the saved response and failed because the broadcast had no `_id`. Destructuring discarded the MongoDB document's ID before the publish call. The client needs that ID to reconcile API and realtime copies of the same message.
+
+**Corrected diff:**
+
+```diff
+-const { _id, ...message } = messageView(change.fullDocument);
++const message = messageView(change.fullDocument);
+ await publish(roomChannel(message.roomId), chatEvent, message);
+```
+
+**Verified production contract:** An insert is sent to `private-room-<roomId>` as `chat-message`. Both the API and broadcast use `{ _id, roomId, senderUid, senderName, role, text, createdAt }`, with a string `_id`. React uses the persisted ID for deduplication and list keys. The change stream advances its resume token only after a successful publish.
+
+**Retest:** The real change-stream test received the exact saved message after one simulated publishing failure. The UI fixture received both an API response and its realtime copy and displayed one message.
+
+### Exercise 2 full-stack review
+
+1. **Reactive WebSocket loop:** Reproduced in E2-01. The final effect depends only on the room and cleans up its channel, connection handler, and socket.
+2. **Deprecated Firebase v8 namespaces:** Reproduced in E2-02. The final browser and server use modular SDK entry points. Browser configuration holds only public client settings.
+3. **Obsolete Mongoose callbacks:** No callback queries or obsolete connection flags were found in application code. Chat queries and insert streaming use awaited Mongoose operations.
+4. **Dead UI dependencies:** The chat uses native inputs, controls, and CSS. No legacy ticker, virtualization, or Material UI package was introduced.
+5. **Unguarded WebMCP writes:** No WebMCP tools were found. The authenticated composer sends messages after an explicit form submission.
+
+### Exercise 2 verification
+
+- Reducer tests: 3 of 3 passed.
+- API tests: 8 of 8 passed, using real MongoDB processes for persistence and change streams.
+- Chromium tests: 14 of 14 passed. Room lifecycle tests use a controlled transport fixture.
+- Firebase Auth Emulator: the modular client and production Admin verifier accepted a real emulator token, rejected a malformed token, and authorized a private channel with the actual Pusher signer.
+- Production bundle built successfully. Hosted Google sign-in and hosted Pusher delivery require project credentials and were not run.
+
+### Runtime configuration
+
+The frontend reads `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_PUSHER_KEY`, and `VITE_PUSHER_CLUSTER`. Enable Google sign-in for the Firebase project and authorize the host used by the web app.
+
+The API reads `MONGODB_URI`, `FIREBASE_PROJECT_ID`, `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER`. Firebase Admin uses Application Default Credentials, for example through the server-only `GOOGLE_APPLICATION_CREDENTIALS` path. MongoDB must be a replica set or sharded cluster for messaging. Keep all server secrets out of Vite configuration and set them in the runtime environment or the ignored `.env` file. Run `npm run dev:api` with `npm run dev` for development, or `npm run build` followed by `npm start` for the production bundle.
+
+### Exercise references
+
+![Exercise 2.1 realtime frontend requirements](docs/exercise-2/realtime-frontend.png)
+
+![Exercise 2.2 realtime backend requirements](docs/exercise-2/realtime-backend.png)
+
+![AI failure audit rubric](docs/exercise-2/failure-audit-rubric.png)

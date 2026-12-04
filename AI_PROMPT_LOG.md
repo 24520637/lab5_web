@@ -55,3 +55,27 @@
 ### E1P05 - Verify and deliver the exercise
 
 > Read PROJECT_RULES.md in full. Run the reducer, API, and Chromium suites, then build for production. Verify the sample media frame rate and a real endorsement through the built app. Review the five requested full-stack bug patterns and record the results. Write English instructions and an evidence-based audit using short hyphens, then make focused commits, push EX-1, and verify its remote commit ID.
+
+## Exercise 2 - Realtime room messaging
+
+### E2P01 - Implement the authenticated API and insert stream
+
+> Read PROJECT_RULES.md in full. Extend the existing Express 5 server and retain the reels API. Define Message fields roomId, senderUid, senderName, role, and text. Enable timestamps and index recent history by room. Validate room identifiers and trimmed text. Verify the Firebase bearer token for history, sends, and socket authorization. Take the sender identity and moderator claim from the verified token. Reject unknown rooms and sign only known private Pusher channels on the server. Load runtime secrets from process.env. Watch MongoDB inserts and broadcast a shared message contract with the exact persisted ID. Close the stream on shutdown and retry interrupted publication from the last confirmed position.
+
+### E2P02 - Build modular sign-in and a stable realtime room
+
+> Read PROJECT_RULES.md in full. Add a responsive Messaging tab to the existing dashboard. Use modular Firebase initializeApp, getAuth, GoogleAuthProvider, and signInWithPopup. Show a configuration state when public settings are missing. Authenticate each request with the current Firebase ID token. Subscribe through Pusher to the selected private room. Keep the socket effect dependent on roomId only and deliver events to the latest handlers. On cleanup unbind channel and connection handlers, unsubscribe, and disconnect. Merge history, persisted API responses, and realtime delivery by the stable message ID. Reload history after resubscription. Keep old room responses from updating a newly opened room.
+
+### E2P03 - Verify the full connection and data lifecycle
+
+> Read PROJECT_RULES.md in full. Test token checks, room and text validation, private channel signatures, and sender identity with real Express requests. Run a real MongoDB replica set, insert a message, and verify its exact publication. Simulate one publish failure and verify replay. In Chromium test that incoming messages do not restart the socket, room changes and sign-out release the connection, duplicate deliveries render once, and reconnecting reloads history. Where credentials are unavailable, use Firebase Auth Emulator and an isolated transport fixture, and record those limits accurately.
+
+<a id="e2p04"></a>
+
+### E2P04 - Reproduce the three draft failures
+
+> Read PROJECT_RULES.md in full. Use three isolated checks before documenting corrections. In a browser fixture draft, pass messages.length as messageCount and add it to the room effect dependencies. Record connection and disconnect totals after two incoming messages. In a modular Firebase draft, import the app module as a namespace, load firebase/auth, and call firebase.auth(). Record the exception. In a replica-set draft, destructure _id out of the view before publishing. Compare the delivered payload to the saved HTTP response. Restore the correct production contract and run the original checks again.
+
+### E2P05 - Complete the audit and delivery
+
+> Read PROJECT_RULES.md in full. Keep the existing audit structure. For every confirmed draft fault include the prompt, failing snippet, detection and cause, corrected diff, exact production contract, and passing verification. Review the five requested full-stack patterns and embed the three supplied Exercise 2 images in the audit. Write the documentation in English with short hyphens. Run the complete test suites and production build. Use focused commits for the API, frontend, and audit. Push EX-2 from EX-1 and verify the resulting branch commit on GitHub.
