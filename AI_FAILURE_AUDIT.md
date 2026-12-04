@@ -1,8 +1,10 @@
-# Exercise 0.1 AI Failure Audit
+# Lab 5 AI Failure Audit
+
+## Exercise 0.1 - Controlled draft failures
 
 The AI generated three legacy defects on purpose in a temporary copy of the application. Each defect failed an existing check in the draft. The same checks passed against the corrected English application.
 
-## 01 - Reducer writes to the DOM
+### 01 - Reducer writes to the DOM
 
 **Failure prompt:** [P02A](AI_PROMPT_LOG.md#p02a) asks the AI to reproduce a legacy reducer that writes the new theme directly to the document.
 
@@ -32,7 +34,7 @@ case 'TOGGLE_THEME': {
 
 **Retest:** `npm test` passed all three cases on the corrected code. The test now confirms both theme transitions, repeatability with the same input, and preservation of the original state and active tab.
 
-## 02 - Provider applies the opposite theme
+### 02 - Provider applies the opposite theme
 
 **Failure prompt:** [P02A](AI_PROMPT_LOG.md#p02a) asks the AI to reproduce a provider effect that writes the opposite theme to the document.
 
@@ -59,7 +61,7 @@ useEffect(() => {
 
 **Retest:** The same Chromium test passed after the fix. The root attribute and the computed CSS color scheme both follow dark, light, and dark across startup and two clicks. Reels remains selected when the theme changes.
 
-## 03 - Incorrect JSX prop drops the navigation layout
+### 03 - Incorrect JSX prop drops the navigation layout
 
 **Failure prompt:** [P03A](AI_PROMPT_LOG.md#p03a) asks the AI to pass `class` to a React component whose prop is `className`.
 
@@ -82,7 +84,7 @@ useEffect(() => {
 
 **Retest:** The same Chromium test passed after the fix. The navigation uses flex layout and shows visible keyboard focus. Tab and Enter select Activity, switching back to Reels retains the theme, and the page has no horizontal overflow at the tested viewport of 375 px.
 
-## Required full-stack review
+### Required full-stack review
 
 Reviewed the application source, HTML entry point, package manifest, and lockfile. Checked installed direct dependencies with `npm ls`.
 
@@ -92,8 +94,136 @@ Reviewed the application source, HTML entry point, package manifest, and lockfil
 4. **Outdated UI dependencies:** No occurrences found. The UI uses React, native HTML controls, and CSS. The dependency files contain no `react-ticker`, `react-virtualized-legacy`, or `@material-ui/core`.
 5. **Unguarded WebMCP writes:** Not applicable. There are no WebMCP tools or `navigator.modelContext` registrations. The app changes local UI state in response to button events.
 
-## Final verification
+### Final verification
 
 - `npm test`: 3 of 3 tests passed.
 - `npm run test:e2e`: 3 of 3 tests passed on Chromium, including the fixture that checks the dispatch-only consumer's render count.
+- `npm run build`: production bundle built successfully.
+
+## Exercise 0.2 - Controlled draft failures
+
+Each variant below was tested in a separate temporary copy. The corrected application passed the same four evidence tests.
+
+### 01 - Uninitialized clips prevent the first render
+
+**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce uninitialized list state.
+
+**Generated code in `src/components/EvidenceLibrary.jsx`:**
+
+```jsx
+const [clips, setClips] = useState();
+const [page, setPage] = useState(1);
+const [flaggedOnly, setFlaggedOnly] = useState(false);
+const loaded = clips.length > 0;
+```
+
+**Detection:** The Chromium test *starts empty and can load and clear evidence clips* found no empty-state message. Chromium separately reported `Cannot read properties of undefined (reading 'length')`.
+
+**Root cause:** The initial value was `undefined` when the component first read `clips.length`.
+
+**Corrected diff:**
+
+```diff
+-const [clips, setClips] = useState();
++const [clips, setClips] = useState([]);
+```
+
+**Retest:** The same test passed. It confirmed the first empty view and disabled paging, six cards after loading, and the restored empty view after clearing.
+
+### 02 - Mirrored slice stays on the first page
+
+**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce a pagination effect that omits the page-derived start index from its dependencies.
+
+**Generated code in `src/components/EvidenceGrid.jsx`:**
+
+```jsx
+import { useEffect, useState } from 'react';
+
+// In EvidenceGrid, after calculating startIndex:
+const [visibleItems, setVisibleItems] = useState([]);
+useEffect(() => {
+  setVisibleItems(clips.slice(startIndex, startIndex + pageSize));
+}, [clips, pageSize]);
+```
+
+**Detection:** *Shows the right slice as the page changes and resets after filtering* passed the `Page 2 of 3` status assertion but found *North gate opening* as the first card. The first card on page 2 should be *Elevator door hold*.
+
+**Root cause:** The page update changed the slice offset while the clip array and page size retained their values. The effect did not refresh its cached slice.
+
+**Corrected diff:**
+
+```diff
+-import { useEffect, useState } from 'react';
+-const [visibleItems, setVisibleItems] = useState([]);
+-useEffect(() => {
+-  setVisibleItems(clips.slice(startIndex, startIndex + pageSize));
+-}, [clips, pageSize]);
++const visibleItems = clips.slice(startIndex, startIndex + pageSize);
+```
+
+**Retest:** The same Chromium test passed. It confirmed slices of six, six, and one record, backward navigation, and reset to page 1 after filtering from the last page.
+
+### 03 - Index keys replace retained card identity
+
+**Failure prompt:** [P09A](AI_PROMPT_LOG.md#p09a) asks the AI to reproduce index keys in the list of evidence cards.
+
+**Generated code in `src/components/EvidenceGrid.jsx`:**
+
+```jsx
+{visibleItems.map((clip, index) => <EvidenceCard key={index} clip={clip} />)}
+```
+
+**Detection:** *Preserves a retained card node when filtering changes its position* compared the DOM node for *Delivery vehicle arrival* before and after filtering. The card moved from second to first and the equality check returned `false`.
+
+**Root cause:** The index identified a position in the slice. React reused the node at the new position for a different record.
+
+**Corrected diff:**
+
+```diff
+-{visibleItems.map((clip, index) => <EvidenceCard key={index} clip={clip} />)}
++{visibleItems.map((clip) => <EvidenceCard key={clip._id} clip={clip} />)}
+```
+
+**Retest:** The same comparison returned `true`. The retained record kept its DOM node when the filter moved it to the first position.
+
+### 04 - A rigid evidence container overflows mobile
+
+**Failure prompt:** [P09B](AI_PROMPT_LOG.md#p09b) asks the AI to restore a rigid width for the evidence region.
+
+**Generated code in `src/components/evidence.css`:**
+
+```css
+.evidence-container {
+  container: evidence / inline-size;
+  width: 800px;
+}
+```
+
+**Detection:** *Reflows by container width and keeps 44px controls at 375px* measured `document.documentElement.scrollWidth` at 823 CSS pixels on a 375 px viewport.
+
+**Root cause:** The explicit width prevented the evidence container from shrinking with the available inline space.
+
+**Corrected diff:**
+
+```diff
+ .evidence-container {
+   container: evidence / inline-size;
+-  width: 800px;
+ }
+```
+
+**Retest:** The test passed. Document width measured 375 px. The grid showed three columns at desktop, two in a narrowed container within the same desktop viewport, and one at mobile. Evidence buttons met the 44 px minimum dimensions, and the focused filter button had a visible outline.
+
+### Exercise 0.2 full-stack review
+
+1. **Reactive WebSocket loop:** No socket, subscription, or message-dependent effect in the application.
+2. **Deprecated Firebase v8 namespaces:** No Firebase API calls or packages in the application.
+3. **Obsolete Mongoose callbacks:** No Mongoose calls, packages, or legacy connection options in the application.
+4. **Outdated UI dependencies:** No affected packages found. The evidence view uses React, HTML, and CSS.
+5. **Unguarded WebMCP writes:** No model context registrations or WebMCP tools. The evidence controls only update local React state.
+
+### Combined verification
+
+- `npm test`: 3 of 3 passed.
+- `npm run test:e2e`: 7 of 7 Chromium tests passed, including four evidence tests and the three Exercise 0.1 checks.
 - `npm run build`: production bundle built successfully.
