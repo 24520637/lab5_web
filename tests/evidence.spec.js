@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('starts empty and can load and clear evidence clips', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Evidence archive', exact: true }).click();
   const evidence = page.getByRole('region', { name: 'Evidence library' });
 
   await expect(evidence.getByText('No evidence clips to display.')).toBeVisible();
@@ -21,6 +22,7 @@ test('starts empty and can load and clear evidence clips', async ({ page }) => {
 
 test('shows the right slice as the page changes and resets after filtering', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Evidence archive', exact: true }).click();
   const evidence = page.getByRole('region', { name: 'Evidence library' });
   const next = evidence.getByRole('button', { name: 'Next' });
   const previous = evidence.getByRole('button', { name: 'Previous' });
@@ -63,6 +65,7 @@ test('shows the right slice as the page changes and resets after filtering', asy
 
 test('preserves a retained card node when filtering changes its position', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Evidence archive', exact: true }).click();
   const evidence = page.getByRole('region', { name: 'Evidence library' });
   await evidence.getByRole('button', { name: 'Load sample clips' }).click();
 
@@ -76,6 +79,7 @@ test('preserves a retained card node when filtering changes its position', async
 test('reflows by container width and keeps 44px controls at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 800 });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Evidence archive', exact: true }).click();
   const evidence = page.getByRole('region', { name: 'Evidence library' });
   await evidence.getByRole('button', { name: 'Load sample clips' }).click();
   const grid = evidence.getByRole('list', { name: 'Evidence clips' });

@@ -1,0 +1,94 @@
+.reel-feed {
+  margin-inline: auto;
+  max-inline-size: 32rem;
+}
+
+.reel-feed h1 {
+  margin: 0.7rem 0;
+  font: 500 1.4rem Georgia, serif;
+}
+
+.reel-notice { padding: 1rem; border: 1px solid var(--line); }
+
+.reel-viewport {
+  position: relative;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  background: #191c28;
+  color: #f4f1fb;
+  border-radius: 0.65rem;
+}
+
+.reel-card {
+  position: relative;
+  isolation: isolate;
+  block-size: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.85rem;
+}
+
+.reel-video {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.reel-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, #11131c9c, transparent 23%, transparent 54%, #11131cf0 81%);
+  pointer-events: none;
+}
+
+.reel-record {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reel-record span {
+  padding: 0.32rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #222638;
+  font: 600 0.82rem ui-monospace, monospace;
+}
+
+.reel-controls { min-inline-size: 0; }
+.reel-details h2 { margin: 0.3rem 0; font: 500 1.75rem Georgia, serif; }
+.reel-controls p { margin: 0.35rem 0; overflow-wrap: anywhere; }
+.reel-controls button { color: #f4f1fb; background: #222638; border-color: #8790a8; }
+.reel-controls button:disabled { color: #dce0ed; }
+.reel-controls button:focus-visible { outline-color: #d5c5ff; }
+.reel-controls .reel-endorse { background: #d5c5ff; color: #211838; border-color: #d5c5ff; }
+.reel-actions, .reel-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.65rem; }
+.reel-actions output { font: 600 1rem ui-monospace, monospace; }
+.reel-marquee { overflow: hidden; }
+.reel-marquee-track {
+  display: inline-flex;
+  inline-size: max-content;
+  animation: reel-marquee 14s linear infinite;
+}
+.reel-marquee-track > span { padding-inline-end: 2.5rem; }
+.reel-marquee:hover .reel-marquee-track,
+.reel-card:focus-within .reel-marquee-track { animation-play-state: paused; }
+
+@keyframes reel-marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-marquee-track { display: inline; animation: none; }
+  .reel-marquee-track > span { padding-inline-end: 0; }
+  .reel-marquee-track [aria-hidden] { display: none; }
+}

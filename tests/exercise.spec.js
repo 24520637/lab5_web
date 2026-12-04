@@ -27,7 +27,7 @@ test('keyboard tab selection keeps the current theme and fits at 375px', async (
 
   await expect(picker).toHaveCSS('display', 'flex', { timeout: 2000 });
   await expect(reels).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'Evidence library' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Handcam reels' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Switch theme' }).focus();
   await page.keyboard.press('Tab');
@@ -39,7 +39,7 @@ test('keyboard tab selection keeps the current theme and fits at 375px', async (
   await expect(activity).toHaveAttribute('aria-pressed', 'true');
   await expect(reels).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('heading', { name: 'Activity' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Evidence library' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Handcam reels' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Switch theme' }).click();
   await expect(activity).toHaveAttribute('aria-pressed', 'true');
