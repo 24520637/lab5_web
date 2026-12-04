@@ -1,35 +1,26 @@
 .evidence-container {
   container: evidence / inline-size;
-  margin-block-start: 2.5rem;
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--line);
+  padding-block-start: 1.5rem;
 }
 
-.evidence-header,
-.evidence-actions,
-.evidence-pagination {
+.evidence-header, .evidence-actions, .evidence-pagination, .card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
-.evidence-header { justify-content: space-between; }
+.evidence-header, .card-meta { justify-content: space-between; }
 
 .evidence-header h2 {
   margin: 0;
-  font: 500 2.1rem Georgia, serif;
+  font: 500 1.8rem Georgia, serif;
 }
 
-.evidence-container button {
-  min-inline-size: max(44px, 2.75rem);
-  min-block-size: max(44px, 2.75rem);
-}
-
-.evidence-container button:disabled {
+.result-count {
+  margin: 0.25rem 0 0;
   color: var(--muted);
-  opacity: 0.65;
-  cursor: default;
+  font-size: 0.9rem;
 }
 
 .evidence-grid {
@@ -43,37 +34,34 @@
 
 .evidence-card,
 .evidence-empty {
-  padding: clamp(0.875rem, 2.5cqi, 1.5rem);
+  padding: clamp(0.875rem, 2.25cqi, 1.5rem);
   border: 1px solid var(--line);
   background: var(--panel);
   overflow-wrap: anywhere;
 }
 
-.evidence-card h3 {
-  font-size: 1.05rem;
-  margin: 0;
+.card-meta { color: var(--accent); font: 600 0.78rem ui-monospace, monospace; }
+
+.evidence-card h3 { font-size: 1.05rem; margin: 0.8rem 0 0; }
+
+.evidence-card p { color: var(--muted); margin: 0.35rem 0 0; }
+
+.evidence-card small { display: block; margin-top: 0.6rem; color: var(--flag); }
+
+.evidence-empty {
+  display: grid;
+  align-content: center;
+  min-block-size: 10rem;
+  margin-block: 1rem;
+  border-style: dashed;
+  text-align: center;
 }
 
-.evidence-card p {
-  color: var(--muted);
-  margin: 0.5rem 0 0;
-}
+.evidence-empty p { margin: 0.2rem 0; }
+.evidence-empty p + p { color: var(--muted); }
 
-.evidence-card small {
-  display: block;
-  margin-block-start: 0.5rem;
-  color: var(--accent);
-}
-
-.evidence-pagination {
-  justify-content: center;
-  margin-block-start: 1rem;
-}
-
-.evidence-pagination p {
-  margin: 0;
-  color: var(--muted);
-}
+.evidence-pagination { justify-content: center; margin-block-start: 1rem; }
+.evidence-pagination p { margin: 0; color: var(--muted); }
 
 @container evidence (min-width: 30rem) {
   .evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

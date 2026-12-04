@@ -5,15 +5,15 @@ import './evidence.css';
 
 export function EvidenceLibrary() {
   const [clips, setClips] = useState([]);
-  const [page, setPage] = useState(1);
   const [flaggedOnly, setFlaggedOnly] = useState(false);
+  const [page, setPage] = useState(1);
   const loaded = clips.length > 0;
   const matchingClips = flaggedOnly ? clips.filter((clip) => clip.flagged) : clips;
 
   function toggleSampleClips() {
     setClips(loaded ? [] : sampleClips);
-    setPage(1);
     setFlaggedOnly(false);
+    setPage(1);
   }
 
   function toggleFlaggedOnly() {
@@ -24,9 +24,12 @@ export function EvidenceLibrary() {
   return (
     <section className="evidence-container" aria-labelledby="evidence-heading">
       <header className="evidence-header">
-        <h2 id="evidence-heading">Evidence library</h2>
+        <div>
+          <h2 id="evidence-heading">Evidence library</h2>
+          <p className="result-count">{matchingClips.length} clips</p>
+        </div>
         <div className="evidence-actions">
-          <button type="button" onClick={toggleSampleClips}>
+          <button className="archive-action" type="button" onClick={toggleSampleClips}>
             {loaded ? 'Clear clips' : 'Load sample clips'}
           </button>
           <button

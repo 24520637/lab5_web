@@ -1,8 +1,12 @@
 function EvidenceCard({ clip }) {
   return (
     <li className="evidence-card">
+      <div className="card-meta">
+        <span>{clip.player}</span>
+        <span>{clip.duration}</span>
+      </div>
       <h3>{clip.title}</h3>
-      <p>{clip.location} · {clip.duration}</p>
+      <p>{clip.source}</p>
       {clip.flagged && <small>Flagged for review</small>}
     </li>
   );
@@ -21,11 +25,11 @@ export function EvidenceGrid({ clips, page, pageSize = 6, onPageChange }) {
           {visibleItems.map((clip) => <EvidenceCard key={clip._id} clip={clip} />)}
         </ul>
       ) : (
-        <p className="evidence-empty">
-          No evidence clips to display.
-        </p>
+        <div className="evidence-empty">
+          <p>No evidence clips to display.</p>
+          <p>Load the sample clips to browse the archive.</p>
+        </div>
       )}
-
       <nav className="evidence-pagination" aria-label="Evidence pages">
         <button
           type="button"

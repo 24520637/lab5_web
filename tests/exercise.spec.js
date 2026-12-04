@@ -11,7 +11,6 @@ test('HTML theme and CSS match state at startup and after each toggle', async ({
   await toggle.click();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect(root).toHaveCSS('color-scheme', 'light');
-  await expect(page.getByRole('complementary')).toContainText('light');
   await expect(page.getByRole('button', { name: 'Reels', pressed: true })).toBeVisible();
 
   await toggle.click();
@@ -28,8 +27,9 @@ test('keyboard tab selection keeps the current theme and fits at 375px', async (
 
   await expect(picker).toHaveCSS('display', 'flex', { timeout: 2000 });
   await expect(reels).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'Reels' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Evidence library' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Switch theme' }).focus();
   await page.keyboard.press('Tab');
   await expect(reels).toBeFocused();
   await expect(reels).toHaveCSS('outline-style', 'solid');
@@ -39,7 +39,7 @@ test('keyboard tab selection keeps the current theme and fits at 375px', async (
   await expect(activity).toHaveAttribute('aria-pressed', 'true');
   await expect(reels).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('heading', { name: 'Activity' })).toBeVisible();
-  await expect(page.getByRole('complementary')).toContainText('activity');
+  await expect(page.getByRole('region', { name: 'Evidence library' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Switch theme' }).click();
   await expect(activity).toHaveAttribute('aria-pressed', 'true');

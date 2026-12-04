@@ -29,22 +29,22 @@ test('shows the right slice as the page changes and resets after filtering', asy
 
   await evidence.getByRole('button', { name: 'Load sample clips' }).click();
   await expect(previous).toBeDisabled();
-  await expect(cards.first()).toContainText('North gate opening');
+  await expect(cards.first()).toContainText('Opening rotation');
 
   await next.click();
   await expect(status).toHaveText('Page 2 of 3');
   await expect(cards).toHaveCount(6);
-  await expect(cards.first()).toContainText('Elevator door hold');
+  await expect(cards.first()).toContainText('Compound approach');
 
   await next.click();
   await expect(status).toHaveText('Page 3 of 3');
   await expect(cards).toHaveCount(1);
-  await expect(cards.first()).toContainText('Final gate closure');
+  await expect(cards.first()).toContainText('Match closing sequence');
   await expect(next).toBeDisabled();
 
   await previous.click();
   await expect(status).toHaveText('Page 2 of 3');
-  await expect(cards.first()).toContainText('Elevator door hold');
+  await expect(cards.first()).toContainText('Compound approach');
   await next.click();
 
   const flagged = evidence.getByRole('button', { name: 'Flagged only' });
@@ -52,13 +52,13 @@ test('shows the right slice as the page changes and resets after filtering', asy
   await expect(flagged).toHaveAttribute('aria-pressed', 'true');
   await expect(status).toHaveText('Page 1 of 1');
   await expect(cards).toHaveCount(4);
-  await expect(cards.first()).toContainText('Delivery vehicle arrival');
+  await expect(cards.first()).toContainText('Roadside encounter');
   await expect(previous).toBeDisabled();
   await expect(next).toBeDisabled();
 
   await flagged.click();
   await expect(status).toHaveText('Page 1 of 3');
-  await expect(cards.first()).toContainText('North gate opening');
+  await expect(cards.first()).toContainText('Opening rotation');
 });
 
 test('preserves a retained card node when filtering changes its position', async ({ page }) => {
@@ -66,10 +66,10 @@ test('preserves a retained card node when filtering changes its position', async
   const evidence = page.getByRole('region', { name: 'Evidence library' });
   await evidence.getByRole('button', { name: 'Load sample clips' }).click();
 
-  const delivery = evidence.getByRole('listitem').filter({ hasText: 'Delivery vehicle arrival' });
+  const delivery = evidence.getByRole('listitem').filter({ hasText: 'Roadside encounter' });
   const original = await delivery.elementHandle();
   await evidence.getByRole('button', { name: 'Flagged only' }).click();
-  await expect(evidence.getByRole('listitem').first()).toContainText('Delivery vehicle arrival');
+  await expect(evidence.getByRole('listitem').first()).toContainText('Roadside encounter');
   expect(await delivery.evaluate((node, previousNode) => node === previousNode, original)).toBe(true);
 });
 
