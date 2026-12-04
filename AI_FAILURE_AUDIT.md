@@ -190,3 +190,107 @@ The capture identified `ThemeToggle` in the initial tree. Its component ID appea
 - `npm test`: 3 of 3 passed.
 - `npm run test:e2e`: 7 of 7 Chromium tests passed.
 - `npm run build`: production bundle built successfully.
+
+## Exercise 1 - Handcam reels and atomic endorsements
+
+Each issue below was reproduced in an isolated AI draft of Exercise 1. The corrected branch passed the same checks.
+
+### E1-01 - Offscreen video keeps playing
+
+**Failure prompt:** [E1P04](AI_PROMPT_LOG.md#e1p04).
+
+**Generated code in `ReelCard.jsx`:**
+
+```js
+const syncPlayback = () => {
+  if (inView.current && !document.hidden && !manuallyPaused.current) {
+    void play(video);
+  }
+};
+```
+
+**Detection and cause:** The Chromium rapid-scroll test failed its final playback vector assertion. The first video had been started on entry, and the draft had no pause branch on exit.
+
+**Corrected diff:**
+
+```diff
+     void play(video);
++  } else {
++    video.pause();
+   }
+```
+
+**Retest:** Rapidly scrolled from the first reel through the feed. Chromium reached the required playback vector `[false, false, true]`. The last video advanced and moving back paused it.
+
+### E1-02 - A removed Mongoose callback turns endorsements into server errors
+
+**Failure prompt:** [E1P04](AI_PROMPT_LOG.md#e1p04).
+
+**Generated code in `server/routes/reels.js`:**
+
+```js
+const updated = await Reel.findById(id, () => {});
+```
+
+**Detection and cause:** The API integration test expected HTTP 200 and received a server error. Express logged `MongooseError`. Calling the same API directly returned `Model.findById() no longer accepts a callback`. Mongoose 8 rejects the obsolete signature.
+
+**Corrected diff:**
+
+```diff
+-const updated = await Reel.findById(id, () => {});
++const updated = await Reel.findByIdAndUpdate(
++  id,
++  { $inc: { endorsements: 1 } },
++  { new: true, runValidators: true },
++).lean();
+```
+
+**Retest:** The real API returned HTTP 200 for all valid writes and separate tests confirmed 400 for invalid IDs and 404 for missing reels.
+
+### E1-03 - Read-then-write drops simultaneous endorsements
+
+**Failure prompt:** [E1P04](AI_PROMPT_LOG.md#e1p04).
+
+**Generated code in `server/routes/reels.js`:**
+
+```js
+const previous = await Reel.findById(id).lean();
+const updated = previous && await Reel.findByIdAndUpdate(
+  id,
+  { $set: { endorsements: previous.endorsements + 1 } },
+  { new: true, runValidators: true },
+).lean();
+```
+
+**Detection and cause:** Sixty simultaneous requests succeeded, but only one endorsement was stored in the draft run. The separate read and write let concurrent requests read the same initial count and overwrite each other.
+
+**Corrected diff:**
+
+```diff
+-const previous = await Reel.findById(id).lean();
+-const updated = previous && await Reel.findByIdAndUpdate(
++const updated = await Reel.findByIdAndUpdate(
+   id,
+-  { $set: { endorsements: previous.endorsements + 1 } },
++  { $inc: { endorsements: 1 } },
+   { new: true, runValidators: true },
+ ).lean();
+```
+
+**Retest:** MongoDB 8.2.6 stored 60 endorsements from 60 requests. Responses returned each post-update count from 1 to 60 once. A fresh GET returned 60 after reseeding. Two separate browser clients also received distinct post-update counts, and a reload showed the persisted total.
+
+### Exercise 1 full-stack review
+
+1. **Reactive WebSocket loop:** No socket or message-dependent subscription was introduced. The media observer disconnects on unmount.
+2. **Deprecated Firebase v8 namespaces:** No Firebase dependency or API was introduced.
+3. **Obsolete Mongoose callbacks:** Reproduced in E1-02. The final routes use awaited queries and the connection uses no obsolete flags.
+4. **Dead UI dependencies:** Reels use native buttons, CSS scroll snap, and a CSS marquee. No legacy Material UI or ticker package was introduced.
+5. **Unguarded WebMCP writes:** The application does not expose WebMCP tools. The browser issues an endorsement only after a button activation.
+
+### Exercise 1 verification
+
+- Reducer tests: 3 of 3 passed.
+- Express and real MongoDB API tests: 4 of 4 passed.
+- Chromium tests: 11 of 11 passed.
+- Production build and smoke: Express served the built app and returned HTTP 206 for a media range request. An endorsement from the built app updated the count.
+- FFprobe reported a 60/1 average frame rate for all three clips. A one-second headless Chromium sample presented 59 frames. The latter is a sample from the test machine.

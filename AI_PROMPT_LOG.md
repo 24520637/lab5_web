@@ -31,3 +31,27 @@
 ## P06 - Final verification, audit, and delivery
 
 > Read PROJECT_RULES.md in full before reviewing or staging. Run the complete unit and Chromium suites and build for production. Record only confirmed application defects with a linked prompt, exact generated code, reproduction, root cause, corrected diff, and retest. Rerun the five-pattern review for WebSocket effects, Firebase namespaces, Mongoose callbacks and options, obsolete UI packages, and unconfirmed WebMCP writes. Document the actual React DevTools capture. Keep the documentation in English, use short hyphens, and omit the separate WBS. Make at least two focused commits on EX-0, push them, and verify the remote commit against the local HEAD.
+
+## Exercise 1 - Vertical reels and atomic endorsements
+
+### E1P01 - Implement the API and numeric migration
+
+> Read PROJECT_RULES.md in full. Add an Express 5 API backed by Mongoose 8. Define Reel metadata and numeric endorsements with a default of zero and minimum of zero. Migrate legacy string likes into endorsements, retaining any existing numeric count. Seed stable demo records without resetting existing counts. Implement a GET list and PATCH /api/v2/reels/:id/endorse. Validate the identifier, return 404 for a missing reel, and increment using one awaited findByIdAndUpdate with $inc and the post-update result. Route unexpected failures through Express and return a safe JSON error. Use a real isolated MongoDB in verification. Send 60 requests together, check all returned counts, and read the persisted value independently.
+
+### E1P02 - Build handcam reels and playback controls
+
+> Read PROJECT_RULES.md in full. Add an English vertical reel player to the existing Reels tab and keep the evidence grid accessible in its own tab. Use three local synthetic portrait clips at 60 frames per second. Set the player height to 100dvh with a 100vh fallback, snap one reel at a time on the vertical axis, and make each video cover its card. Observe each card with a 0.75 threshold and check the actual intersection ratio. Attempt muted inline playback for an eligible card, pause it when it leaves the threshold or the document is hidden, and clean up the observer and media on exit. Provide semantic controls for playback and moving between reels, expose autoplay failures with a manual retry, and use native CSS keyframes with reduced-motion support.
+
+### E1P03 - Connect reel cards to the endorsement endpoint
+
+> Read PROJECT_RULES.md in full. Fetch the reel list from the API and show loading, empty, and retry states. Wire each Endorse button to PATCH /api/v2/reels/:id/endorse. Disable it while the request is pending and show the count confirmed by the API. Report uncertain or failed writes inline. Verify a real write from two browser clients and confirm the final count after reloading. Add a browser test for a server failure and verify that the prior count stays visible.
+
+<a id="e1p04"></a>
+
+### E1P04 - Reproduce and verify three isolated draft faults
+
+> Read PROJECT_RULES.md in full. Create temporary drafts to demonstrate three independent faults, with one change per copy. Remove the offscreen pause branch and run the rapid-scroll browser test. Replace the update with the removed Mongoose findById callback form and run the real API test. In a separate copy, read the current document and write current plus one with $set, then rerun the 60-request concurrency test. Record each generated fragment, failure, root cause, corrective diff, and successful retest. Keep all faulty copies out of the branch.
+
+### E1P05 - Verify and deliver the exercise
+
+> Read PROJECT_RULES.md in full. Run the reducer, API, and Chromium suites, then build for production. Verify the sample media frame rate and a real endorsement through the built app. Review the five requested full-stack bug patterns and record the results. Write English instructions and an evidence-based audit using short hyphens, then make focused commits, push EX-1, and verify its remote commit ID.
