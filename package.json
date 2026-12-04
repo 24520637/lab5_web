@@ -8,15 +8,22 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/appReducer.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:api": "node server/index.js",
+    "start": "node server/index.js",
+    "demo:api": "node tests/fixtures/reels-test-server.js",
+    "test:api": "node --test tests/reels-api.test.js"
   },
   "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^8.24.12",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@vitejs/plugin-react": "^5.2.0",
+    "mongodb-memory-server-core": "^11.4.0",
     "vite": "^7.3.8"
   }
 }
