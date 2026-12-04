@@ -1,9 +1,11 @@
-import { useContext } from 'react';
+import { lazy, Suspense, useContext } from 'react';
 import { ReelFeed } from './components/ReelFeed.jsx';
 import { EvidenceLibrary } from './components/EvidenceLibrary.jsx';
 import { ThemeToggle } from './components/ThemeToggle.jsx';
 import { AppDispatchContext, AppStateContext } from './context/AppProvider.jsx';
 import { tabLabels } from './context/appReducer.js';
+
+const ChatView = lazy(() => import('./components/ConfiguredMessaging.jsx'));
 
 function ArchiveNavigation({ className }) {
   const { activeTab } = useContext(AppStateContext);
@@ -30,6 +32,7 @@ function ArchiveView() {
 
   if (activeTab === 'reels') return <ReelFeed />;
   if (activeTab === 'archive') return <EvidenceLibrary />;
+  if (activeTab === 'chat') return <Suspense fallback={<p role="status">Loading chat…</p>}><ChatView /></Suspense>;
 
   return (
     <section className="activity-panel" aria-labelledby="activity-heading">

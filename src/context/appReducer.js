@@ -3,7 +3,7 @@ export const initialAppState = Object.freeze({
   activeTab: 'reels',
 });
 
-export const tabLabels = Object.freeze({ reels: 'Reels', activity: 'Activity', archive: 'Evidence archive' });
+export const tabLabels = Object.freeze({ reels: 'Reels', activity: 'Activity', archive: 'Evidence archive', chat: 'Messaging' });
 
 export function appReducer(state, action) {
   switch (action.type) {
