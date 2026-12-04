@@ -1,0 +1,133 @@
+:root {
+  color-scheme: dark;
+  --page: #221d37;
+  --panel: #2d2746;
+  --ink: #f8f1ff;
+  --muted: #d5c8e5;
+  --line: #746686;
+  --accent: #ffccab;
+  --on-accent: #332238;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--page);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f5effa;
+  --panel: #fffaff;
+  --ink: #2a1b39;
+  --muted: #58476b;
+  --line: #8d7b9d;
+  --accent: #674489;
+  --on-accent: #fffaff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.workspace {
+  max-width: 67rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 6vw, 4rem);
+}
+
+.intro p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font: 500 clamp(2.2rem, 6vw, 5rem) / 0.99 Georgia, serif;
+  letter-spacing: -0.035em;
+}
+
+.controls,
+.section-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.controls {
+  justify-content: space-between;
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding-block: 0.75rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  color: var(--ink);
+  background: var(--panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.active-section,
+.readout {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+}
+
+.active-section h2 {
+  margin: 0;
+  font: 500 2.1rem Georgia, serif;
+}
+
+.active-section p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.readout { background: var(--panel); }
+
+.readout h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.readout dl { margin-bottom: 0; }
+
+.readout dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.65rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.readout dd {
+  margin: 0;
+  color: var(--accent);
+}
+
+@media (max-width: 42rem) {
+  .panels { grid-template-columns: 1fr; }
+}
