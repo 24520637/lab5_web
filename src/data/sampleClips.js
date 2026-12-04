@@ -1,0 +1,15 @@
+export const sampleClips = [
+  { _id: 'ev-001', title: 'North gate opening', location: 'North gate', duration: '0:18', flagged: false },
+  { _id: 'ev-002', title: 'Delivery vehicle arrival', location: 'Loading bay', duration: '0:42', flagged: true },
+  { _id: 'ev-003', title: 'Service corridor walk-through', location: 'Level 1', duration: '0:31', flagged: false },
+  { _id: 'ev-004', title: 'Visitor badge exchange', location: 'Reception', duration: '0:24', flagged: false },
+  { _id: 'ev-005', title: 'Unscheduled loading stop', location: 'Loading bay', duration: '0:55', flagged: true },
+  { _id: 'ev-006', title: 'East stairwell exit', location: 'Level 2', duration: '0:16', flagged: false },
+  { _id: 'ev-007', title: 'Elevator door hold', location: 'Level 1', duration: '0:33', flagged: true },
+  { _id: 'ev-008', title: 'South gate patrol', location: 'South gate', duration: '0:51', flagged: false },
+  { _id: 'ev-009', title: 'Visitor desk handover', location: 'Reception', duration: '0:29', flagged: false },
+  { _id: 'ev-010', title: 'After-hours equipment pickup', location: 'Loading bay', duration: '0:47', flagged: true },
+  { _id: 'ev-011', title: 'Bicycle storage check', location: 'West entrance', duration: '0:23', flagged: false },
+  { _id: 'ev-012', title: 'Maintenance round', location: 'Level 2', duration: '0:35', flagged: false },
+  { _id: 'ev-013', title: 'Final gate closure', location: 'North gate', duration: '0:14', flagged: false },
+];

@@ -1,0 +1,84 @@
+.evidence-container {
+  container: evidence / inline-size;
+  margin-block-start: 2.5rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.evidence-header,
+.evidence-actions,
+.evidence-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.evidence-header { justify-content: space-between; }
+
+.evidence-header h2 {
+  margin: 0;
+  font: 500 2.1rem Georgia, serif;
+}
+
+.evidence-container button {
+  min-inline-size: max(44px, 2.75rem);
+  min-block-size: max(44px, 2.75rem);
+}
+
+.evidence-container button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0;
+  margin-block: 1rem;
+  list-style: none;
+}
+
+.evidence-card,
+.evidence-empty {
+  padding: clamp(0.875rem, 2.5cqi, 1.5rem);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.evidence-card h3 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.evidence-card p {
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}
+
+.evidence-card small {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--accent);
+}
+
+.evidence-pagination {
+  justify-content: center;
+  margin-block-start: 1rem;
+}
+
+.evidence-pagination p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@container evidence (min-width: 30rem) {
+  .evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container evidence (min-width: 48rem) {
+  .evidence-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

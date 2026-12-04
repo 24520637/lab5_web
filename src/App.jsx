@@ -1,4 +1,5 @@
 import { memo, useContext } from 'react';
+import { EvidenceLibrary } from './components/EvidenceLibrary.jsx';
 import { AppDispatchContext, AppStateContext } from './context/AppProvider.jsx';
 import { tabLabels } from './context/appReducer.js';
 
@@ -80,6 +81,8 @@ export default function App() {
         <ActiveSection />
         <StateReadout />
       </div>
+
+      <EvidenceLibrary />
     </main>
   );
 }
