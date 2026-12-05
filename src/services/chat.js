@@ -40,7 +40,7 @@ export function createChatServices() {
     signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
     signOut: () => signOut(auth),
     list: (user, roomId, signal) => request(user, `rooms/${roomId}/messages`, { signal }),
-    send: (user, roomId, text) => request(user, `rooms/${roomId}/messages`, { body: { text } }),
+    send: (user, roomId, text, signal) => request(user, `rooms/${roomId}/messages`, { body: { text }, signal }),
     connect(user) {
       return new Pusher(key, {
         cluster,

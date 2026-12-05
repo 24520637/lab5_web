@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { historyLimit, messageLimit, rooms } from '../../shared/chat.js';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import './messaging.css';
+import { AgentApproval } from './AgentApproval.jsx';
 
 const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
 const connectionLabels = { connecting: 'Connecting', live: 'Live', offline: 'Disconnected' };
@@ -64,6 +65,7 @@ function Room({ roomId, services, user }) {
 
   return (
     <section className="message-room" aria-labelledby="room-heading">
+      <AgentApproval roomId={roomId} services={services} user={user} />
       <header className="room-heading">
         <h2 id="room-heading">{rooms[roomId]}</h2>
         <span className="room-connection" data-state={status} role="status">{connectionLabels[status]}</span>
@@ -77,7 +79,7 @@ function Room({ roomId, services, user }) {
           </button>
         </div>
       )}
-      <div className="room-content" tabIndex={0} role="log" aria-label="Room messages">
+      <div className="room-content" tabIndex={0} role="log" aria-live="polite" aria-label="Room messages">
         {loadingHistory && messages.length === 0 && <p>Loading messages…</p>}
         {!loadingHistory && !historyError && messages.length === 0 && <p>No messages yet.</p>}
         <ol className="message-list">

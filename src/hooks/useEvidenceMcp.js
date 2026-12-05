@@ -3,9 +3,11 @@ import { useEffect, useEffectEvent } from 'react';
 export function registerTool(tool, controller) {
   const context = navigator.modelContext;
   if (!context?.registerTool) return;
-  context.registerTool(tool, { signal: controller.signal });
   if (context.unregisterTool) {
+    context.registerTool(tool);
     controller.signal.addEventListener('abort', () => context.unregisterTool(tool.name), { once: true });
+  } else {
+    context.registerTool(tool, { signal: controller.signal });
   }
 }
 
@@ -24,7 +26,11 @@ export function useEvidenceMcp(clips) {
         properties: { player: { type: 'string', minLength: 1 } },
       },
       annotations: { readOnlyHint: true },
-      execute: async ({ player }) => search(player),
+      execute: async (input) => {
+        controller.signal.throwIfAborted();
+        if (!input || Object.keys(input).length !== 1) throw new Error('Provide only a player name.');
+        return search(input.player);
+      },
     }, controller);
     return () => controller.abort();
   }, []);

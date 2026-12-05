@@ -1,0 +1,14 @@
+@reference "tailwindcss";
+
+.approval {
+  @apply rounded-xl p-6;
+  width: min(32rem, 90vw);
+  max-height: 85dvh;
+  overflow: auto;
+  color: CanvasText;
+  background: Canvas;
+}
+.approval::backdrop { background: rgb(0 0 0 / 65%); }
+.approval blockquote { white-space: pre-wrap; overflow-wrap: anywhere; margin-inline: 0; }
+.approval form { @apply flex flex-wrap justify-end gap-3; }
+.approval button { @apply inline-flex items-center gap-2; min-height: 44px; }
