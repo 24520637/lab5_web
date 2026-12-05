@@ -79,3 +79,18 @@
 ### E2P05 - Complete the audit and delivery
 
 > Read PROJECT_RULES.md in full. Keep the existing audit structure. For every confirmed draft fault include the prompt, failing snippet, detection and cause, corrected diff, exact production contract, and passing verification. Review the five requested full-stack patterns and embed the three supplied Exercise 2 images in the audit. Write the documentation in English with short hyphens. Run the complete test suites and production build. Use focused commits for the API, frontend, and audit. Push EX-2 from EX-1 and verify the resulting branch commit on GitHub.
+
+
+## Exercise 3 - Browser tools and reviewer approval
+
+### E3P01
+
+Read PROJECT_RULES.md and inspect EvidenceLibrary and its clip model. Register searchEvidenceClips while the library is mounted. Match a player name against the currently loaded records, preserve the empty state and annotate the tool as read-only. Verify a retained tool stops working after navigation.
+
+### E3P02
+
+Read PROJECT_RULES.md and inspect Messaging, the Firebase session lifecycle and the existing chat service. Register sendSupportMessage only for the mounted signed-in room. Validate the proposed destination, text and schema before preview. Show the exact message and destination in a keyboard-accessible approval dialog. Cancel on Escape or room exit. Send once through the authenticated message API only after approval. Use a Tailwind CSS Module and a Lucide icon for the review controls.
+
+### E3P03
+
+Read PROJECT_RULES.md and exercise both browser tools. Test a numeric message, an unexpected sender field, a retained search handle, dismissal and keyboard approval. Document the real input limits and security policy in public/llms.txt. Check ten broadcasts in a single room with Chrome Network and compare the socket counters before and after delivery. Record actual failures, the responsible snippets, corrective diffs and measured retest results.

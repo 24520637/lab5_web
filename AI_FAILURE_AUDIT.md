@@ -424,3 +424,99 @@ The API reads `MONGODB_URI`, `FIREBASE_PROJECT_ID`, `PUSHER_APP_ID`, `PUSHER_KEY
 ![Exercise 2.2 realtime backend requirements](docs/exercise-2/realtime-backend.png)
 
 ![AI failure audit rubric](docs/exercise-2/failure-audit-rubric.png)
+
+## Exercise 3 - WebMCP search and approved messages
+
+### E3-01 - A retained search callback survives navigation
+
+**Failure prompt:** [E3P01](AI_PROMPT_LOG.md#e3p01). **File:** `src/hooks/useEvidenceMcp.js`.
+
+**Generated code:** `execute: async ({ player }) => search(player)`
+
+**Detection and cause:** The browser test retained the search handle, left Evidence library and saw an empty registry. Calling the retained handle still returned records. Removing a name from the registry did not invalidate its closure.
+
+**Corrected diff:**
+
+```diff
+-execute: async ({ player }) => search(player),
++execute: async (input) => {
++  controller.signal.throwIfAborted();
++  if (!input || Object.keys(input).length !== 1) throw new Error('Provide only a player name.');
++  return search(input.player);
++},
+```
+
+**Verified production contract:** Search remains available for the mounted library lifetime.
+
+**Retest:** The same handle returned seven Himass records before navigation and rejected after navigation.
+
+### E3-02 - A numeric message throws a JavaScript error
+
+**Failure prompt:** [E3P02](AI_PROMPT_LOG.md#e3p02). **File:** `src/components/AgentApproval.jsx`.
+
+**Generated code:** `const message = input.message?.trim();`
+
+**Detection and cause:** Passing 10 as the message produced "input.message?.trim is not a function". Optional chaining handled missing values but still called a string method on a number.
+
+**Corrected diff:**
+
+```diff
+-const message = input.message?.trim();
++const message = typeof input?.message === 'string' ? input.message.trim() : '';
+```
+
+**Verified production contract:** Only nonempty strings within the message length limit can reach approval.
+
+**Retest:** The browser test received the expected "Invalid room or message." validation error.
+
+### E3-03 - Extra input fields reach the approval dialog
+
+**Failure prompt:** [E3P02](AI_PROMPT_LOG.md#e3p02). **File:** `src/components/AgentApproval.jsx`.
+
+**Generated code:** `if (input.roomId !== roomId || !message || input.message.length > messageLimit) throw new Error('Invalid room or message.');`
+
+**Detection and cause:** A direct tool invocation with an additional senderUid opened one dialog when the expected count was zero. The handler relied on the host to enforce additionalProperties. The server continued to derive the sender identity from the token.
+
+**Corrected diff:**
+
+```diff
+-if (input.roomId !== roomId || !message || input.message.length > messageLimit) throw new Error('Invalid room or message.');
++if (!message || input.roomId !== roomId || input.message.length > messageLimit ||
++    Object.keys(input).some(key => key !== 'roomId' && key !== 'message')) {
++  throw new Error('Invalid room or message.');
++}
+```
+
+**Verified production contract:** The tool accepts roomId and message only.
+
+**Retest:** The unsupported field produced the expected validation error and zero approval dialogs.
+
+### Exercise 3 full-stack review
+
+The room subscription remains scoped to roomId. Firebase uses modular imports and Mongoose uses async queries. The approval dialog uses a Tailwind CSS Module and lucide-react. Writes require explicit human approval before the authenticated request.
+
+### Exercise 3 verification
+
+The production build passed. All 3 reducer tests, 8 API tests and 18 Chromium tests passed. Keyboard tests covered initial Cancel focus, Escape dismissal and one approved send. The message log has an explicit polite live region. These checks cover selected WCAG 2.2 behaviors. A full conformance audit and screen reader evaluation remain open.
+
+Two independent Chrome sessions exchanged ten messages through Express, a real MongoDB replica set and Change Streams, the Firebase Auth Emulator and a local Pusher-compatible WebSocket server. The tenth message used the registered agent handler through a test host and required approval. Chrome Network recorded one socket opened, zero closed and one active on the receiving page throughout all ten deliveries. The axe WCAG A/AA scan of the open approval dialog reported zero violations.
+
+![Chrome Network WebSocket messages](docs/exercise-3/network-websocket.png)
+
+![Human approval before sending](docs/exercise-3/agent-approval.png)
+
+![Receiving chat after ten messages](docs/exercise-3/ten-messages.png)
+
+Lighthouse on the local production dashboard with its reels API running measured Performance 99 on mobile and 100 on desktop. Both accessibility scores were 100.
+
+![Mobile Lighthouse report](docs/exercise-3/lighthouse-mobile.png)
+
+![Desktop Lighthouse report](docs/exercise-3/lighthouse-desktop.png)
+
+### Exercise references
+
+![Exercise reference - evidence tool](docs/exercise-3/evidence-tool.png)
+
+![Exercise reference - approval requirements](docs/exercise-3/approval-requirements.png)
+
+![Exercise reference - sprint requirements](docs/exercise-3/sprint-requirements.png)
