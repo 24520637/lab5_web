@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { sampleClips } from '../data/sampleClips.js';
 import { EvidenceGrid } from './EvidenceGrid.jsx';
 import './evidence.css';
+import { useEvidenceMcp } from '../hooks/useEvidenceMcp.js';
 
 export function EvidenceLibrary() {
   const [clips, setClips] = useState([]);
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const loaded = clips.length > 0;
+  useEvidenceMcp(clips);
   const matchingClips = flaggedOnly ? clips.filter((clip) => clip.flagged) : clips;
 
   function toggleSampleClips() {
