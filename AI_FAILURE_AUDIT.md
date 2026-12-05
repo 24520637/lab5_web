@@ -520,3 +520,17 @@ Lighthouse on the local production dashboard with its reels API running measured
 ![Exercise reference - approval requirements](docs/exercise-3/approval-requirements.png)
 
 ![Exercise reference - sprint requirements](docs/exercise-3/sprint-requirements.png)
+
+### Additional Exercise 3 browser evidence
+
+The browser test host captured the actual tools registered by the React components. Calling searchEvidenceClips returned seven loaded Himass records. Leaving the library removed the tool and invalidated the retained callback. The archive currently exposes sample clip metadata. Its records do not include measured FPS telemetry.
+
+![DevTools console showing read-only search and unmount cleanup](docs/exercise-3/search-lifecycle.png)
+
+Pressing Escape during an agent request returned "Message canceled." The room stayed empty and the message log retained its polite live region.
+
+![DevTools console after keyboard cancellation](docs/exercise-3/cancel-live-region.png)
+
+The application served its discovery document directly at /llms.txt.
+
+![Tool schemas, limits and security policy at the public discovery endpoint](docs/exercise-3/llms-discovery.png)
