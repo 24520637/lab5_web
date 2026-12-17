@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import mongoose from 'mongoose';
@@ -95,6 +95,8 @@ test('concurrent retries create one signature and one increment', async () => {
   const headers = { 'X-Voter-ID': randomUUID() };
   const requests = Array.from({length: 5}, () => fetch(baseURL + '/' + id + '/endorse', {method: 'PATCH', headers}));
   const responses = await Promise.all(requests);
+  const voterHash = createHash('sha256').update(JSON.stringify(['127.0.0.1', headers['X-Voter-ID']])).digest('hex');
+  assert.equal(await mongoose.model('AppealSignature').countDocuments({reelId: id, voterHash}), 1);
   assert.deepEqual(responses.map(r => r.status).sort(), [200,409,409,409,409]);
   assert.equal((await Reel.findById(id)).endorsements, before.endorsements + 1);
 });

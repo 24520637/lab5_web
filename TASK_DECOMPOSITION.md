@@ -39,3 +39,13 @@ Check the API responses for distinct signatures, duplicate requests and missing 
 Acceptance: The regression suite passes and each audit entry links its failure to a correction and retest.
 
 Dependency: T2, T3 and T4.
+
+## Verification matrix
+
+| Package | Implementation entry points | Evidence to inspect |
+| :--- | :--- | :--- |
+| T1 | .gitignore, .env.example, PROJECT_RULES.md | Check that Git tracks the template and ignores .env and .env.local. |
+| T2 | server/routes/reels.js, server/models/AppealSignature.js, server/seed.js | Submit the same IP and UID five times concurrently. Expect one 200, four 409 responses and a counter delta of one. Check the stored digest against the serialized IP and UID. |
+| T3 | ReelFeed.jsx, ReelCard.jsx, fpsStatus.js | Inspect frame callbacks, offscreen pause, abort cleanup and stable keys. Test 54.9, 55, 59, 59.3, 59.4, 60 and 60.1 fps. Inspect the text label independently of color. |
+| T4 | AgentApproval.jsx, useRealtimeRoom.js | Verify a missing host method rejects, Escape cancels, approval sends once and changing rooms closes the previous socket. Inspect Network for fifteen frames on one socket. |
+| T5 | tests, AI_FAILURE_AUDIT.md | Run reducer, FPS, API and Chromium checks. Inspect mobile width, keyboard focus and reduced motion. Record the scope of accessibility checks and the exact evidence for each defect. |
