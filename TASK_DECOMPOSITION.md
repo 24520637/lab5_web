@@ -1,33 +1,25 @@
-# Homework 2 work breakdown
+# Homework 3 work breakdown
 
-## T1 - Telemetry query
+## T1 - Room identity and authorization
 
-Read loaded reel records and return a bounded projection of player, ID, FPS, stability class, recoil samples and signed sync offset. Declare the JSON input schema, reject unknown properties and never return mutable references to the underlying records. Match the HUD classification at the exact thresholds.
+Define exactly two rooms, retaining stable room IDs for persisted messages. Share their allowlist across navigation, message validation, channel authorization and insert filtering. Reject a retired room even for a signed-in user. Verify that sender identity comes from a verified Firebase ID token.
 
-Prerequisite: HW1 telemetry feed.
+Dependency: existing HW2 chat.
 
-Acceptance: Read tool matches the displayed reel without modifying state.
+## T2 - Responsive room navigation
 
-## T2 - Timeline comparison
+Use a named inline-size container. Show an expandable room list at widths up to 600px and persistent room navigation above 600px. Keep aria-expanded synchronized, preserve keyboard focus when the drawer closes, and provide readable bubbles and 44px touch targets.
 
-Define a comparison between an event timestamp and the timestamp of a selected frame in a 60 fps recording. Carry clock provenance into the result. Validate UTC instants and a nonnegative safe integer frame. Explain the sign of the difference and distinguish the public sanction date from a precise server timestamp.
+Dependency: T1.
 
-Prerequisite: T1 clip identity and provenance.
+## T3 - Socket lifetime and accessibility evidence
 
-Acceptance: Frame 60 advances the capture clock by exactly one second. Invalid dates and indices reject.
+Exercise 21 consecutive deliveries in one room. Count WebSocket opens, message frames and closes. Switch rooms and sign out, inspect cleanup and capture evidence. Measure bubble contrast and mobile and desktop Lighthouse accessibility. Distinguish fixture, replica-set and production results.
 
-## T3 - Community appeal
+Dependency: T1 and T2.
 
-Replace the chat agent send operation with a draft-only operation. Validate room, text length, allowed keys and control characters before requesting host interaction. Preview the exact normalized text and destination, require explicit approval, and invalidate pending decisions on navigation. Keep publishing a separate human action.
+## T4 - Production service and handoff
 
-Prerequisite: Existing signed-in room and native approval dialog.
+Serve the Vite build and Express API on the hosting platform port. Require a MongoDB replica set, Firebase Admin identity and Pusher server credentials for production chat. Document browser build variables and server secrets separately, health checks, API responses and public smoke tests. Report deployment as verified only after reaching a live service.
 
-Acceptance: Escape preserves the composer. Approval updates only its text.
-
-## T4 - Discovery and verification
-
-Publish a tool directory and strict crawler policy. Describe inputs, outputs, errors, side effects and teardown in a two-column contract. Use the browser to check both interfaces, keyboard consent and the unsupported-host path. Capture Lighthouse profiles and DevTools evidence. Document failing snippets and verify each correction.
-
-Prerequisite: T1 to T3.
-
-Acceptance: Browser tests, policy endpoints and evidence can be inspected on this branch.
+Dependency: T1 through T3.

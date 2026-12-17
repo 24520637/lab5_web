@@ -1,33 +1,21 @@
-# Homework 2 AI Prompt Log
+# Homework 3 AI Prompt Log
 
-## P0 - Create the work breakdown structure
+## P0 - Create the WBS
 
-Read PROJECT_RULES.md and inspect the current telemetry records, clip clock, React room lifecycle, composer and WebMCP registration code. Create TASK_DECOMPOSITION.md specifically for the evidence and chat copilot. Map each of the three named tools to a human action and an owning component. For each work package define prerequisites, input schema, runtime validation, result, state changes, cancellation and acceptance evidence. Cover missing WebMCP support, Strict Mode remounts, stale callbacks, invalid timestamp precision, untrusted chat text, simultaneous requests and denial of consent. Give the two read tools readOnlyHint true and the draft tool false. Plan the public discovery files, two-column contract, test evidence and failure audit. Keep synthetic timestamps distinct from verified case records.
+Read PROJECT_RULES.md. Inspect the room registry, MongoDB message schema, change stream, retry position, Express authentication middleware, Pusher client and current keyboard controls. Write TASK_DECOMPOSITION.md for a two-room community chat. Assign each change to its owning module, state dependencies and specify observable acceptance checks. Cover unauthorized HTTP requests, private-channel signing, repeated incoming messages, old-room cleanup and sign-out. Include a 600px container breakpoint, contrast of at least 4.5:1, 44px controls and an accessibility score of at least 95. Separate the deployed URL and live verification from local evidence. Keep the production configuration reproducible without publishing credentials.
 
-## T1 - Telemetry query
+## T1 - Room identity and authorization
 
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Read loaded reel records and return a bounded projection of player, ID, FPS, stability class, recoil samples and signed sync offset. Declare the JSON input schema, reject unknown properties and never return mutable references to the underlying records. Match the HUD classification at the exact thresholds.
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Define exactly two rooms, retaining stable room IDs for persisted messages. Share their allowlist across navigation, message validation, channel authorization and insert filtering. Reject a retired room even for a signed-in user. Verify that sender identity comes from a verified Firebase ID token. Record the observed failure and retest each corresponding production change.
 
-## T2 - Timeline comparison
+## T2 - Responsive room navigation
 
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Define a comparison between an event timestamp and the timestamp of a selected frame in a 60 fps recording. Carry clock provenance into the result. Validate UTC instants and a nonnegative safe integer frame. Explain the sign of the difference and distinguish the public sanction date from a precise server timestamp.
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Use a named inline-size container. Show an expandable room list at widths up to 600px and persistent room navigation above 600px. Keep aria-expanded synchronized, preserve keyboard focus when the drawer closes, and provide readable bubbles and 44px touch targets. Record the observed failure and retest each corresponding production change.
 
-## T3 - Community appeal
+## T3 - Socket lifetime and accessibility evidence
 
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Replace the chat agent send operation with a draft-only operation. Validate room, text length, allowed keys and control characters before requesting host interaction. Preview the exact normalized text and destination, require explicit approval, and invalidate pending decisions on navigation. Keep publishing a separate human action.
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Exercise 21 consecutive deliveries in one room. Count WebSocket opens, message frames and closes. Switch rooms and sign out, inspect cleanup and capture evidence. Measure bubble contrast and mobile and desktop Lighthouse accessibility. Distinguish fixture, replica-set and production results. Record the observed failure and retest each corresponding production change.
 
-## T4 - Discovery and verification
+## T4 - Production service and handoff
 
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Publish a tool directory and strict crawler policy. Describe inputs, outputs, errors, side effects and teardown in a two-column contract. Use the browser to check both interfaces, keyboard consent and the unsupported-host path. Capture Lighthouse profiles and DevTools evidence. Document failing snippets and verify each correction.
-
-## F1 - Date precision
-
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Document the required UTC format and reject date-only or normalized invalid dates. Rerun the missing-clock case and a valid frame alignment.
-
-## F2 - Fractional frame
-
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Validate the frame as a safe nonnegative integer at execution time. Recheck frame 0, frame 60 and fractional input.
-
-## F3 - Shared recoil trace
-
-Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Return an independent recoil array for each result. Modify a returned trace and assert the original two samples remain intact.
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Serve the Vite build and Express API on the hosting platform port. Require a MongoDB replica set, Firebase Admin identity and Pusher server credentials for production chat. Document browser build variables and server secrets separately, health checks, API responses and public smoke tests. Report deployment as verified only after reaching a live service. Record the observed failure and retest each corresponding production change.
