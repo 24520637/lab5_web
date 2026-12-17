@@ -65,3 +65,12 @@ test('agent cannot supply unsupported fields to an approval', async ({ page }) =
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await page.evaluate(() => window.result)).toBe('Invalid room or message.');
 });
+
+test('a host without interaction support cannot start an agent write', async ({page}) => {
+  await openRoom(page);
+  await page.evaluate(() => {
+    window.result = window.registry.get('sendSupportMessage').execute({roomId:'general', message:'Review'}).catch(e => e.message);
+  });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => window.result)).toBe('Host approval is unavailable.');
+});

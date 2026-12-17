@@ -92,3 +92,7 @@
   .reel-marquee-track > span { padding-inline-end: 0; }
   .reel-marquee-track [aria-hidden] { display: none; }
 }
+
+.reel-filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-block: .7rem; }
+.reel-filters select { min-height: 44px; }
+.telemetry-hud { background: #171c2c; padding: .5rem; font: 600 .85rem/1.5 monospace; }

@@ -48,11 +48,10 @@ export function AgentApproval({ roomId, user, services }) {
           return decision;
         }
         try {
-          if (client.requestUserInteraction) {
-            const reason = 'Review a message to ' + rooms[roomId] + ': ' + message;
-            const result = await client.requestUserInteraction(Object.assign(review, { reason }));
-            if (result === false) throw new Error('Message canceled.');
-          }
+          if (typeof client.requestUserInteraction !== 'function') throw new Error('Host approval is unavailable.');
+          const reason = 'Review a message to ' + rooms[roomId] + ': ' + message;
+          const result = await client.requestUserInteraction(Object.assign(review, { reason }));
+          if (result === false) throw new Error('Message canceled.');
           if (!await review()) throw new Error('Message canceled.');
           signal.throwIfAborted();
           const saved = await services.send(user, roomId, message, signal);

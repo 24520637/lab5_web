@@ -30,3 +30,8 @@ test('keeps the old state identity for unsupported actions and unchanged tabs', 
     assert.strictEqual(appReducer(initialAppState, action), initialAppState);
   }
 });
+
+import { fpsStatus } from '../src/components/fpsStatus.js';
+test('classifies the specified FPS intervals without rounding', () => {
+  assert.deepEqual([54.9,55,59,59.3,59.4,60,60.1].map(fpsStatus), ['DESYNC','MARGINAL','MARGINAL','UNCLASSIFIED','NOMINAL','NOMINAL','UNCLASSIFIED']);
+});

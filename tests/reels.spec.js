@@ -93,3 +93,22 @@ test('shows an endorsement failure without changing the displayed count', async 
   await expect(count).toHaveText(initial);
   await expect(card.getByRole('button', { name: 'Endorse', exact: true })).toBeEnabled();
 });
+
+test('combines player and stage filters and preserves petition idempotency across reload', async ({page}) => {
+  await page.goto('/');
+  await page.getByLabel('Player', {exact:true}).selectOption('TanVuu');
+  await page.getByLabel('Stage', {exact:true}).selectOption('Group stage');
+  const card = page.getByRole('article');
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAccessibleName('Pointer tracking review');
+  await expect(card.locator('.telemetry-hud')).toContainText('60 fps');
+  const saved = page.waitForResponse(response => response.url().endsWith('/endorse') && response.status() === 200);
+  await card.getByRole('button', {name:'Endorse',exact:true}).click();
+  await saved;
+  await page.reload();
+  const same = page.getByRole('article',{name:'Pointer tracking review'});
+  await same.getByRole('button',{name:'Endorse',exact:true}).click();
+  await expect(same.getByRole('alert')).toContainText('already endorsed');
+  await page.getByLabel('Stage', {exact:true}).selectOption('Finals');
+  await expect(card).toHaveAccessibleName('Synchronized inputs');
+});
