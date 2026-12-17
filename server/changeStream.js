@@ -1,8 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { chatEvent, roomChannel } from '../shared/chat.js';
+import { chatEvent, roomChannel, rooms } from '../shared/chat.js';
 import { Message, messageView } from './models/Message.js';
 
-const insertPipeline = [{ $match: { operationType: 'insert' } }];
+const insertPipeline = [{ $match: { operationType: 'insert', 'fullDocument.roomId': { $in: Object.keys(rooms) } } }];
 
 export async function startMessageStream({ publish, reportError = (error) => {
   console.error('Chat stream failed:', error.name);

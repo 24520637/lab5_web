@@ -136,13 +136,25 @@ test('validates text and rooms, then uses verified identity for stored messages'
 });
 
 test('broadcasts the persisted message ID and retries a failed publication from the stream', async () => {
-  const route = '/rooms/coordination/messages';
+  const route = '/rooms/review/messages';
   const response = await request(route, { body: { text: 'Retry delivery' } });
   assert.equal(response.status, 201);
   const expected = await response.json();
   await eventually(() => delivered.some(({ message }) => message.text === expected.text));
   const relevant = delivered.filter(({ message }) => message.text === expected.text);
-  assert.deepEqual(relevant, [{ channel: 'private-room-coordination', event: 'chat-message', message: expected }]);
+  assert.deepEqual(relevant, [{ channel: 'private-room-review', event: 'chat-message', message: expected }]);
   assert.equal(sendAttempts.filter((id) => id === expected._id).length, 2);
   assert.deepEqual(streamErrors, ['Transient test failure']);
+});
+
+test('retired coordination room is rejected', async () => {
+  assert.equal((await request('/rooms/coordination/messages')).status, 404);
+});
+
+test('stream skips unlisted rooms before publishing the next allowed insert', async () => {
+  const row = {senderUid:'member', senderName:'Member', role:'member', createdAt:new Date()};
+  await Message.collection.insertMany([{...row,roomId:'coordination',text:'Excluded insert'},
+    {...row,roomId:'general',text:'Allowed insert'}]);
+  await eventually(() => delivered.some(({message}) => message.text === 'Allowed insert'));
+  assert.ok(!delivered.some(({message}) => message.text === 'Excluded insert'));
 });

@@ -1,7 +1,6 @@
 export const rooms = Object.freeze({
-  general: 'General',
-  review: 'Evidence review',
-  coordination: 'Coordination',
+  general: 'Community Appeal Hub',
+  review: 'Hen Ho Nhung Khong Yeu',
 });
 
 export const messageLimit = 1000;
