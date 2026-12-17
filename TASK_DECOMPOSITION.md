@@ -1,51 +1,33 @@
-# Homework 1 task decomposition
+# Homework 2 work breakdown
 
-## T1 - Rules and configuration
+## T1 - Telemetry query
 
-Carry forward the existing rules. Add the secret penalty, ignored environment files, mandatory agent interaction, socket cleanup and derived-state constraints. Inventory runtime settings and commit an empty template.
+Read loaded reel records and return a bounded projection of player, ID, FPS, stability class, recoil samples and signed sync offset. Declare the JSON input schema, reject unknown properties and never return mutable references to the underlying records. Match the HUD classification at the exact thresholds.
 
-Acceptance: Git ignores real environment files and tracks the template.
+Prerequisite: HW1 telemetry feed.
 
-Dependency: existing project.
+Acceptance: Read tool matches the displayed reel without modifying state.
 
-## T2 - Petition storage and retry semantics
+## T2 - Timeline comparison
 
-Design a Mongoose 8 signature model with a unique reelId and voterHash pair. Validate the anonymous browser identifier, hash the JSON array of server-observed IP and normalized anonymous UID with SHA-256 and commit the signature and counter increment in one replica-set transaction. Exercise duplicate and independent concurrent requests.
+Define a comparison between an event timestamp and the timestamp of a selected frame in a 60 fps recording. Carry clock provenance into the result. Validate UTC instants and a nonnegative safe integer frame. Explain the sign of the difference and distinguish the public sanction date from a precise server timestamp.
 
-Acceptance: A replay returns 409. Different voters each add one. Failed writes roll back.
+Prerequisite: T1 clip identity and provenance.
 
-Dependency: T1.
+Acceptance: Frame 60 advances the capture clock by exactly one second. Invalid dates and indices reject.
 
-## T3 - Telemetry and review controls
+## T3 - Community appeal
 
-Extend seeded reels with player tags, stage, FPS, vertical recoil in degrees and signed synchronization offset in milliseconds. Classify FPS as NOMINAL [59.4,60], MARGINAL [55,59], DESYNC below 55, or UNCLASSIFIED outside the specified bands. Label simulation values, cite the dated case source, and render an accessible HUD. Combine player and stage filters during render. Preserve cancellation, keyboard playback and stable card keys.
+Replace the chat agent send operation with a draft-only operation. Validate room, text length, allowed keys and control characters before requesting host interaction. Preview the exact normalized text and destination, require explicit approval, and invalidate pending decisions on navigation. Keep publishing a separate human action.
 
-Acceptance: Known player and stage combinations show the expected cards, including an empty result.
+Prerequisite: Existing signed-in room and native approval dialog.
 
-Dependency: T2.
+Acceptance: Escape preserves the composer. Approval updates only its text.
 
-## T4 - Agent approval and socket defense
+## T4 - Discovery and verification
 
-Inspect every agent mutation. Require the host interaction method before posting and keep explicit review of destination and text. Fail closed when unsupported. Exercise the mounted realtime hook across fifteen messages and inspect the connection lifetime.
+Publish a tool directory and strict crawler policy. Describe inputs, outputs, errors, side effects and teardown in a two-column contract. Use the browser to check both interfaces, keyboard consent and the unsupported-host path. Capture Lighthouse profiles and DevTools evidence. Document failing snippets and verify each correction.
 
-Acceptance: Cancel, missing interaction and stale room prevent sending. Fifteen deliveries retain one connection.
+Prerequisite: T1 to T3.
 
-Dependency: T1.
-
-## T5 - Regression tests and failure audit
-
-Check the API responses for distinct signatures, duplicate requests and missing voter identity. Confirm that the displayed source and telemetry units match the stored data. Run builds and regression tests. Record three observed defects with snippets, causes, exact fixes and retests.
-
-Acceptance: The regression suite passes and each audit entry links its failure to a correction and retest.
-
-Dependency: T2, T3 and T4.
-
-## Verification matrix
-
-| Package | Implementation entry points | Evidence to inspect |
-| :--- | :--- | :--- |
-| T1 | .gitignore, .env.example, PROJECT_RULES.md | Check that Git tracks the template and ignores .env and .env.local. |
-| T2 | server/routes/reels.js, server/models/AppealSignature.js, server/seed.js | Submit the same IP and UID five times concurrently. Expect one 200, four 409 responses and a counter delta of one. Check the stored digest against the serialized IP and UID. |
-| T3 | ReelFeed.jsx, ReelCard.jsx, fpsStatus.js | Inspect frame callbacks, offscreen pause, abort cleanup and stable keys. Test 54.9, 55, 59, 59.3, 59.4, 60 and 60.1 fps. Inspect the text label independently of color. |
-| T4 | AgentApproval.jsx, useRealtimeRoom.js | Verify a missing host method rejects, Escape cancels, approval sends once and changing rooms closes the previous socket. Inspect Network for fifteen frames on one socket. |
-| T5 | tests, AI_FAILURE_AUDIT.md | Run reducer, FPS, API and Chromium checks. Inspect mobile width, keyboard focus and reduced motion. Record the scope of accessibility checks and the exact evidence for each defect. |
+Acceptance: Browser tests, policy endpoints and evidence can be inspected on this branch.
