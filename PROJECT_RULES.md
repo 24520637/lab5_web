@@ -149,3 +149,10 @@ When finishing a task, report:
 - **Risks or follow-ups:** only if there are real outstanding issues.
 
 Do not claim work is complete when important acceptance criteria remain unverified.
+
+## Homework 1 defense and mandatory controls
+
+- Keep secrets and API keys out of Git. Exposure costs 20 points. Track a blank .env.example and ignore real .env files.
+- Maintain zero leaked sockets and zero effects for derived filters or pagination.
+- Every agent mutation must await requestUserInteraction() and positive human approval before any write. Fail closed when the host cannot request interaction.
+- In three minutes explain Split Context and render-time pagination, show one WebSocket across 15 messages and repair a reducer or stream regression within 90 seconds.
