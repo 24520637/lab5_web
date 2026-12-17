@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ReelCard } from './ReelCard.jsx';
 import './reels.css';
 
+import { useEvidenceMcp } from '../hooks/useEvidenceMcp.js';
+import { TimelineComparison } from './TimelineComparison.jsx';
+
 export function ReelFeed() {
   const [result, setResult] = useState({ status: 'loading', reels: [] });
   const [attempt, setAttempt] = useState(0);
@@ -9,6 +12,7 @@ export function ReelFeed() {
   const [stage, setStage] = useState('All');
   const visible = result.reels.filter(reel =>
     (player === 'All' || reel.playerTags?.includes(player)) && (stage === 'All' || reel.stage === stage));
+  useEvidenceMcp(result.reels);
   const viewport = useRef(null);
 
   useEffect(() => {
@@ -44,6 +48,7 @@ export function ReelFeed() {
   return (
     <section className="reel-feed" aria-labelledby="reel-feed-title">
       <h1 id="reel-feed-title">Handcam reels</h1>
+      <TimelineComparison />
       <details><summary>Case timeline and sample data</summary>
         <p>On September 23, 2026, PUBG announced sanctions following its Asia Stars investigation. These training reels use synthetic recoil and timing traces.</p>
         <a href="https://pubg.com/vi/news/11155">Read the official investigation findings</a>

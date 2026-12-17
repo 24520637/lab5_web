@@ -65,7 +65,7 @@ function Room({ roomId, services, user }) {
 
   return (
     <section className="message-room" aria-labelledby="room-heading">
-      <AgentApproval roomId={roomId} services={services} user={user} />
+      <AgentApproval roomId={roomId} onDraft={setDraft} />
       <header className="room-heading">
         <h2 id="room-heading">{rooms[roomId]}</h2>
         <span className="room-connection" data-state={status} role="status">{connectionLabels[status]}</span>

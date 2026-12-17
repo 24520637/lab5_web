@@ -4,7 +4,7 @@ import { rooms, messageLimit } from '../../shared/chat.js';
 import { registerTool } from '../hooks/useEvidenceMcp.js';
 import styles from './approval.module.css';
 
-export function AgentApproval({ roomId, user, services }) {
+export function AgentApproval({ roomId, onDraft }) {
   const dialog = useRef(null);
   const preview = useRef(null);
   useEffect(() => {
@@ -12,8 +12,8 @@ export function AgentApproval({ roomId, user, services }) {
     const modal = dialog.current;
     let busy = false;
     registerTool({
-      name: 'sendSupportMessage',
-      description: 'Ask the signed-in reviewer to approve one message to the current room.',
+      name: 'draftCommunityAppeal',
+      description: 'Ask the signed-in reviewer to approve a composer draft to the current room.',
       inputSchema: {
         type: 'object', additionalProperties: false, required: ['roomId', 'message'],
         properties: { roomId: { const: roomId, type: 'string' }, message: { type: 'string', minLength: 1, maxLength: messageLimit } },
@@ -21,7 +21,7 @@ export function AgentApproval({ roomId, user, services }) {
       annotations: { readOnlyHint: false, consequentialHint: true },
       async execute(input, client = {}) {
         const message = typeof input?.message === 'string' ? input.message.trim() : '';
-        if (!message || input.roomId !== roomId || input.message.length > messageLimit ||
+        if (!message || /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(message) || input.roomId !== roomId || input.message.length > messageLimit ||
             Object.keys(input).some(key => key !== 'roomId' && key !== 'message')) {
           throw new Error('Invalid room or message.');
         }
@@ -54,8 +54,8 @@ export function AgentApproval({ roomId, user, services }) {
           if (result === false) throw new Error('Message canceled.');
           if (!await review()) throw new Error('Message canceled.');
           signal.throwIfAborted();
-          const saved = await services.send(user, roomId, message, signal);
-          return { id: saved._id, roomId };
+          onDraft(message);
+          return { status: 'drafted', roomId };
         } finally {
           if (modal.open) modal.close('cancel');
           busy = false;
@@ -63,15 +63,15 @@ export function AgentApproval({ roomId, user, services }) {
       },
     }, lifetime);
     return () => lifetime.abort();
-  }, [roomId, user, services]);
+  }, [roomId, onDraft]);
 
   return <dialog ref={dialog} className={styles.approval} aria-labelledby="approval-title" aria-describedby="approval-preview">
-    <h2 id="approval-title">Send to {rooms[roomId]}?</h2>
+    <h2 id="approval-title">Replace the draft in {rooms[roomId]}?</h2>
     <p>Review the message requested by your assistant.</p>
     <blockquote id="approval-preview" ref={preview} />
     <form method="dialog">
       <button value="cancel" type="submit">Cancel</button>
-      <button value="approve" type="submit"><Send size={16} aria-hidden="true" /> Approve and send</button>
+      <button value="approve" type="submit"><Send size={16} aria-hidden="true" /> Approve draft</button>
     </form>
   </dialog>;
 }
