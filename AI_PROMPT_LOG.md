@@ -19,3 +19,15 @@ Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Replace the chat
 ## T4 - Discovery and verification
 
 Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Publish a tool directory and strict crawler policy. Describe inputs, outputs, errors, side effects and teardown in a two-column contract. Use the browser to check both interfaces, keyboard consent and the unsupported-host path. Capture Lighthouse profiles and DevTools evidence. Document failing snippets and verify each correction.
+
+## F1 - Date precision
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Document the required UTC format and reject date-only or normalized invalid dates. Rerun the missing-clock case and a valid frame alignment.
+
+## F2 - Fractional frame
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Validate the frame as a safe nonnegative integer at execution time. Recheck frame 0, frame 60 and fractional input.
+
+## F3 - Shared recoil trace
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Return an independent recoil array for each result. Modify a returned trace and assert the original two samples remain intact.
