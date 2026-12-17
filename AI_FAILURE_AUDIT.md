@@ -1,51 +1,72 @@
-# Homework 2 AI failure audit
+# Homework 3 AI failure audit
 
-## 1 - Date precision
+The initial implementation reused generated chat code from the preceding homework. These failures were reproduced against the new acceptance tests before correction.
 
-**Failure prompt:** T2 in AI_PROMPT_LOG.md. Repair prompt F1.
+## 1 - Room access after retirement
 
-**Generated code:** `const time = Date.parse(value);`
+**Failure prompt:** T1 in AI_PROMPT_LOG.md. Correction F1.
 
-**Detection and root cause:** The date-only test expected rejection but parsing supplied midnight. That invented precision for a public notice.
+**Generated code:**
+
+```
+coordination: 'Coordination',
+```
+
+**Detection and root cause:** A verified test account requested history for coordination. The route returned 200 instead of 404 because the registry still admitted the retired room.
 
 **Corrected diff excerpt:**
 
 ```diff
-+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)) throw new Error('Use a full UTC time ending in Z.');
+-  coordination: 'Coordination',
 ```
 
-**Retest:** The originally failing assertion in tests/evidence-tools.test.js passed after correction.
+**Retest:** The same request returned 404. The replica-set test inserted a retired-room document followed by an allowed document and only the allowed event was published.
 
-## 2 - Fractional frame
+## 2 - Incorrect room navigation
 
-**Failure prompt:** T2 in AI_PROMPT_LOG.md. Repair prompt F2.
+**Failure prompt:** T2 in AI_PROMPT_LOG.md. Correction F2.
 
-**Generated code:** `if (frame < 0) throw new Error('Invalid frame.');`
+**Generated code:**
 
-**Detection and root cause:** The fractional-frame test accepted 0.5 because the range check did not enforce the integer schema.
+```
+general: 'General',
+review: 'Evidence review',
+```
+
+**Detection and root cause:** The browser assertion comparing the visible room buttons with the two assigned names failed. The shared navigation labels still described the earlier archive.
 
 **Corrected diff excerpt:**
 
 ```diff
--if (frame < 0)
-+if (!Number.isSafeInteger(frame) || frame < 0)
+-  general: 'General',
+-  review: 'Evidence review',
++  general: 'Community Appeal Hub',
++  review: 'Hen Ho Nhung Khong Yeu',
 ```
 
-**Retest:** The originally failing assertion in tests/evidence-tools.test.js passed after correction.
+**Retest:** The desktop navigation matched both labels in order. Existing stored room IDs remained usable.
 
-## 3 - Shared recoil trace
+## 3 - Missing container drawer
 
-**Failure prompt:** T1 in AI_PROMPT_LOG.md. Repair prompt F3.
+**Failure prompt:** T2 in AI_PROMPT_LOG.md. Correction F3.
 
-**Generated code:** `verticalRecoilDeg: telemetry?.verticalRecoilDeg ?? []`
+**Generated code:**
 
-**Detection and root cause:** Removing an item from the returned trace also removed it from the input record. The projection retained the source array reference.
+```
+@media (max-width: 42rem) {
+  .chat-rooms { flex-flow: row wrap; }
+}
+```
+
+**Detection and root cause:** At a 600px chat width the browser could not find the Choose room toggle with aria-expanded=false. The existing media query depended on viewport size and only wrapped the buttons.
 
 **Corrected diff excerpt:**
 
 ```diff
--verticalRecoilDeg: telemetry?.verticalRecoilDeg ?? []
-+verticalRecoilDeg: [...(telemetry?.verticalRecoilDeg ?? [])]
++@container chat (max-width: 600px) {
++  .room-toggle { display: block; justify-self: start; }
++  .chat-rooms[data-open="false"] { display: none; }
++}
 ```
 
-**Retest:** The originally failing assertion in tests/evidence-tools.test.js passed after correction.
+**Retest:** At 600px, opening and selecting a room changed aria-expanded and restored focus. At 601px the navigation was visible and the toggle hidden.

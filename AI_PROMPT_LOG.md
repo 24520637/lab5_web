@@ -19,3 +19,15 @@ Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Exercise 21 cons
 ## T4 - Production service and handoff
 
 Read PROJECT_RULES.md and TASK_DECOMPOSITION.md before editing. Serve the Vite build and Express API on the hosting platform port. Require a MongoDB replica set, Firebase Admin identity and Pusher server credentials for production chat. Document browser build variables and server secrets separately, health checks, API responses and public smoke tests. Report deployment as verified only after reaching a live service. Record the observed failure and retest each corresponding production change.
+
+## F1 - Repair room access after retirement
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Remove the retired room from the shared allowlist. Scope the change-stream filter to fullDocument.roomId. Verify a retired-room history request returns 404 and that a directly inserted out-of-scope message is skipped before the next allowed insert.
+
+## F2 - Repair incorrect room navigation
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Keep the general and review storage IDs but correct their display names. Assert the accessible room navigation contains exactly the two required labels in order.
+
+## F3 - Repair missing container drawer
+
+Read PROJECT_RULES.md and TASK_DECOMPOSITION.md. Use a named chat container and a disclosure button controlling the navigation. At 600px test both aria-expanded values and focus after selection. At 601px test that the navigation stays visible.

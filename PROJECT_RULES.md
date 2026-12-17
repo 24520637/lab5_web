@@ -162,3 +162,8 @@ Do not claim work is complete when important acceptance criteria remain unverifi
 - Declare a closed input schema and validate each tool invocation at runtime. Treat incoming chat as plain text and never dispatch tools from a message event.
 - Keep read operations side-effect free. Require host interaction and explicit human review before replacing a draft. Publishing remains a separate human action.
 - Retain the precision and provenance of every timestamp used in a comparison. Label caller-supplied clocks and synthetic telemetry in tool results.
+
+## Homework 3 production controls
+
+- Scope published inserts and private-channel authorization to the same room registry.
+- Keep server credentials in the host secret store. Check the production origin with two authenticated sessions before recording a deployed URL as verified.
