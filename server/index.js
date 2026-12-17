@@ -5,7 +5,7 @@ import { loadChatServices } from './chatServices.js';
 import { seedReels } from './seed.js';
 
 const port = Number(process.env.PORT ?? 4101);
-const uri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/lab5_reels';
+const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/lab5_reels';
 
 let stopChat;
 

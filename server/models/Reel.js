@@ -6,6 +6,9 @@ const reelSchema = new mongoose.Schema({
   source: { type: String, required: true },
   caption: { type: String, required: true },
   videoPath: { type: String, required: true },
+  stage: String,
+  playerTags: [String],
+  telemetry: { fps: Number, verticalRecoilDeg: [Number], syncOffsetMs: Number },
   endorsements: { type: Number, default: 0, min: 0 },
 }, { versionKey: false });
 

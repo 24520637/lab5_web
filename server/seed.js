@@ -1,3 +1,4 @@
+import { AppealSignature } from './models/AppealSignature.js';
 import mongoose from 'mongoose';
 import { Reel } from './models/Reel.js';
 
@@ -24,11 +25,14 @@ export async function migrateLegacyLikes() {
 }
 
 export async function seedReels() {
+  await AppealSignature.createIndexes();
   await migrateLegacyLikes();
   await Reel.bulkWrite(samples.map(([index, title, player, source, caption]) => ({
     updateOne: {
       filter: { _id: new mongoose.Types.ObjectId(index.padStart(24, '0')) },
-      update: { $setOnInsert: { title, player, source, caption, videoPath: `/reels/sample-${index}.mp4`, endorsements: 0 } },
+      update: { $set: { playerTags: player.split(' and '), stage: index === '3' ? 'Finals' : 'Group stage',
+        telemetry: { fps: [58, 60, 54][Number(index) - 1], verticalRecoilDeg: [0, 0.4 * Number(index), 0.1], syncOffsetMs: Number(index) - 2 },
+      }, $setOnInsert: { title, player, source, caption, videoPath: `/reels/sample-${index}.mp4`, endorsements: 0 } },
       upsert: true,
     },
   })));

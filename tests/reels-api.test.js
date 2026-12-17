@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
+import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { createApp } from '../server/app.js';
 import { Reel } from '../server/models/Reel.js';
 import { migrateLegacyLikes, seedReels } from '../server/seed.js';
@@ -11,7 +12,7 @@ let server;
 let baseURL;
 
 before(async () => {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await mongoose.connect(mongo.getUri());
   await seedReels();
   await new Promise((resolve, reject) => {
@@ -57,7 +58,7 @@ test('validates the ID before querying and returns 404 for absent reels', async 
   assert.equal(bad.status, 400);
   assert.deepEqual(await bad.json(), { error: 'Invalid reel ID.' });
 
-  const missing = await fetch(`${baseURL}/${new mongoose.Types.ObjectId()}/endorse`, { method: 'PATCH' });
+  const missing = await fetch(`${baseURL}/${new mongoose.Types.ObjectId()}/endorse`, { method: 'PATCH', headers: { 'X-Voter-ID': randomUUID() } });
   assert.equal(missing.status, 404);
   assert.deepEqual(await missing.json(), { error: 'Reel not found.' });
 });
@@ -65,7 +66,7 @@ test('validates the ID before querying and returns 404 for absent reels', async 
 test('preserves all 60 simultaneous endorsements and returns post-update counts', async () => {
   const id = '000000000000000000000001';
   const payloads = await Promise.all(Array.from({ length: 60 }, async () => {
-    const response = await fetch(`${baseURL}/${id}/endorse`, { method: 'PATCH' });
+    const response = await fetch(`${baseURL}/${id}/endorse`, { method: 'PATCH', headers: { 'X-Voter-ID': randomUUID() } });
     assert.equal(response.status, 200);
     return response.json();
   }));
@@ -81,4 +82,19 @@ test('preserves all 60 simultaneous endorsements and returns post-update counts'
   const reels = await fetch(baseURL).then((response) => response.json());
   assert.equal(reels.length, 3);
   assert.equal(reels[0].endorsements, 60);
+});
+
+test('rejects a missing voter identifier', async () => {
+  const res = await fetch(baseURL + '/000000000000000000000002/endorse', { method: 'PATCH' });
+  assert.equal(res.status, 400);
+});
+
+test('concurrent retries create one signature and one increment', async () => {
+  const id = '000000000000000000000003';
+  const before = await Reel.findById(id);
+  const headers = { 'X-Voter-ID': randomUUID() };
+  const requests = Array.from({length: 5}, () => fetch(baseURL + '/' + id + '/endorse', {method: 'PATCH', headers}));
+  const responses = await Promise.all(requests);
+  assert.deepEqual(responses.map(r => r.status).sort(), [200,409,409,409,409]);
+  assert.equal((await Reel.findById(id)).endorsements, before.endorsements + 1);
 });
