@@ -14,8 +14,8 @@ export async function startMessageStream({ publish, reportError = (error) => {
 
   await Message.createCollection();
   async function currentOperationTime() {
-    const clock = await Message.db.db.command({ ping: 1 });
-    return clock.operationTime ?? clock.$clusterTime.clusterTime;
+    const clock = await Message.db.db.command({ find: Message.collection.name, filter: {}, limit: 1, singleBatch: true, projection: { _id: 1 } });
+    return clock.operationTime ?? clock.$clusterTime?.clusterTime;
   }
 
   let startAtOperationTime = await currentOperationTime();
