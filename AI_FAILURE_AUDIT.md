@@ -70,3 +70,21 @@ review: 'Evidence review',
 ```
 
 **Retest:** At 600px, opening and selecting a room changed aria-expanded and restored focus. At 601px the navigation was visible and the toggle hidden.
+
+## 4 - Google sign-in failed on the production host
+
+**Failure prompt:** Deploy Homework 3 on Render and verify Google sign-in and realtime chat on the public URL. The generated deployment walkthrough left Firebase Authentication setup to manual steps without verifying the deployed configuration.
+
+**Generated code involved:** The existing client starts Google OAuth with `signIn: () => signInWithPopup(auth, new GoogleAuthProvider())` in `src/services/chat.js`.
+
+**Detection and root cause:** Clicking Sign in with Google on the Render deployment showed “The sign-in request could not be completed.” The Firebase console showed that Authentication had not been initialized. After initialization, Google was disabled and the Render host was absent from Authorized domains.
+
+**Corrected configuration diff:**
+
+```diff
+- Google provider disabled
++ Google provider enabled with a project support email
++ Authorized domain lab5-community-chat.onrender.com
+```
+
+**Retest:** The project owner signed in on the deployed site. Two browser tabs using the authenticated session opened Community Appeal Hub and showed Live. The first tab sent 20 numbered test messages and the second displayed every message without a reload. This run did not capture the DevTools Network socket list, so it does not establish a WebSocket count.
