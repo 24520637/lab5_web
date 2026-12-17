@@ -11,10 +11,13 @@ let stopChat;
 
 try {
   const chat = loadChatServices();
+  if (process.env.NODE_ENV === 'production' && (!chat || !process.env.MONGODB_URI)) {
+    throw new Error('Production requires chat services and a MongoDB replica-set URI.');
+  }
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
   await seedReels();
   if (chat) stopChat = await startMessageStream(chat);
-  const server = createApp({ chat }).listen(port, '127.0.0.1', () => {
+  const server = createApp({ chat }).listen(port, process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1', () => {
     console.log(`Reels server listening at http://127.0.0.1:${port}`);
   });
 
@@ -25,7 +28,7 @@ try {
     }));
   }
 } catch (error) {
-  console.error('Could not start the archive server:', error.message);
+  console.error('Could not start the archive server:', error.name);
   await stopChat?.();
   await mongoose.disconnect();
   process.exitCode = 1;
