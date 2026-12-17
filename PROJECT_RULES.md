@@ -156,3 +156,9 @@ Do not claim work is complete when important acceptance criteria remain unverifi
 - Maintain zero leaked sockets and zero effects for derived filters or pagination.
 - Every agent mutation must await requestUserInteraction() and positive human approval before any write. Fail closed when the host cannot request interaction.
 - In three minutes explain Split Context and render-time pagination, show one WebSocket across 15 messages and repair a reducer or stream regression within 90 seconds.
+
+## Homework 2 copilot controls
+
+- Declare a closed input schema and validate each tool invocation at runtime. Treat incoming chat as plain text and never dispatch tools from a message event.
+- Keep read operations side-effect free. Require host interaction and explicit human review before replacing a draft. Publishing remains a separate human action.
+- Retain the precision and provenance of every timestamp used in a comparison. Label caller-supplied clocks and synthetic telemetry in tool results.
