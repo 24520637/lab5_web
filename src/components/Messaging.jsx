@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { historyLimit, messageLimit, rooms } from '../../shared/chat.js';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import './messaging.css';
@@ -119,6 +119,8 @@ function AccountMessaging({ services }) {
   const [session, setSession] = useState({ loading: true, user: null });
   const [authError, setAuthError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const toggle = useRef(null);
   const [roomId, setRoomId] = useState('general');
 
   useEffect(() => services.observeUser(
@@ -153,9 +155,14 @@ function AccountMessaging({ services }) {
             <button type="button" disabled={busy} onClick={() => void runAuth(services.signOut)}>Sign out</button>
           </div>
           <div className="messaging-layout">
-            <nav className="chat-rooms" aria-label="Chat rooms">
+            <button type="button" className="room-toggle" aria-controls="room-list" aria-expanded={drawerOpen} ref={toggle} onClick={() => setDrawerOpen(!drawerOpen)}>Choose room</button>
+            <nav id="room-list" data-open={drawerOpen} className="chat-rooms" aria-label="Chat rooms">
               {Object.entries(rooms).map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={roomId === id} onClick={() => setRoomId(id)}>
+                <button key={id} type="button" aria-pressed={roomId === id} onClick={() => {
+                  setRoomId(id);
+                  setDrawerOpen(false);
+                  if (toggle.current?.offsetWidth) toggle.current.focus();
+                }}>
                   {label}
                 </button>
               ))}
@@ -179,6 +186,7 @@ export function Messaging({ services }) {
   return (
     <section className="messaging" aria-labelledby="messaging-heading">
       <h1 id="messaging-heading">Archive chat</h1>
+      <p>Verify #JusticeForHimassTanVuu evidence in Community Appeal Hub, or discuss tactics for Khiem &amp; Huong Giang in Hen Ho Nhung Khong Yeu.</p>
       {services ? <AccountMessaging services={services} /> : (
         <div className="messaging-signin">
           <p>Messaging is unavailable because the sign-in and realtime services are not configured.</p>

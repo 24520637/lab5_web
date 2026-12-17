@@ -25,8 +25,9 @@ test('keeps one connection across incoming renders and fully cleans up on switch
   await expect(page.getByText('Second live message')).toBeVisible();
   expect(await metrics()).toMatchObject({ created: 1, active: 1, disconnected: 0 });
 
-  await page.getByRole('button', { name: 'Evidence review' }).click();
-  await expect(page.getByRole('heading', { name: 'Evidence review' })).toBeVisible();
+  await page.getByRole('button',{name:'Choose room'}).click();
+  await page.getByRole('button', { name: 'Hen Ho Nhung Khong Yeu' }).click();
+  await expect(page.getByRole('heading', { name: 'Hen Ho Nhung Khong Yeu' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Live');
   await expect(page.getByText('First live message')).toHaveCount(0);
   expect(await metrics()).toMatchObject({ created: 2, active: 1, disconnected: 1, unbound: 1, unsubscribed: 1 });
@@ -51,4 +52,23 @@ test('deduplicates an API response and its broadcast, then reconciles history on
   await expect(page.getByRole('status')).toHaveText('Live');
   await expect(log.getByText('Missed while offline')).toBeVisible();
   await expect(log.getByText('One persisted message')).toHaveCount(1);
+});
+
+test('offers exactly the two homework rooms', async ({page}) => {
+  await signIn(page);
+  await expect(page.getByRole('navigation',{name:'Chat rooms'}).getByRole('button')).toHaveText(['Community Appeal Hub','Hen Ho Nhung Khong Yeu']);
+});
+test('drawer responds to container width and reports its state', async ({page}) => {
+  await signIn(page);
+  await page.locator('.messaging').evaluate(el => {el.style.width='600px'});
+  const toggle=page.getByRole('button',{name:'Choose room'});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await page.getByRole('button',{name:'Hen Ho Nhung Khong Yeu'}).click();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await page.locator('.messaging').evaluate(el => {el.style.width='601px'});
+  await expect(toggle).toBeHidden();
+  await expect(page.getByRole('navigation',{name:'Chat rooms'})).toBeVisible();
 });

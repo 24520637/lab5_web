@@ -28,7 +28,12 @@
 .message-composer div { display: flex; align-items: end; gap: 0.65rem; }
 .message-composer textarea { min-inline-size: 0; flex: 1; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--page); color: var(--ink); padding: 0.55rem; resize: vertical; font: inherit; }
 .message-composer button { background: var(--accent); color: var(--on-accent); }
-@media (max-width: 42rem) {
+.messaging { container: chat / inline-size; }
+.room-toggle { display: none; }
+.message-list li { background: var(--raised); color: var(--ink); padding: .75rem; border-radius: .65rem; }
+.message-composer textarea { min-height: 44px; }
+@container chat (max-width: 600px) {
   .messaging-layout { grid-template-columns: minmax(0, 1fr); }
-  .chat-rooms { flex-flow: row wrap; }
+  .room-toggle { display: block; justify-self: start; }
+  .chat-rooms[data-open="false"] { display: none; }
 }
